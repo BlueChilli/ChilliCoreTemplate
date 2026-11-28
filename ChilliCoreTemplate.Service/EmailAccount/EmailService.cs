@@ -423,7 +423,6 @@ public partial class AccountService
                     Context.EmailUsers.Add(new EmailUser
                     {
                         UserId = record.UserId.Value,
-                        //CompanyId = record.CampaignStage?.Campaign?.PartnerId,
                         TemplateId = record.TemplateId,
                         TemplateIdHash = record.TemplateIdHash,
                         IsUnsubscribed = true,

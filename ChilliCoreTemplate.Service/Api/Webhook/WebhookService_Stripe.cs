@@ -212,12 +212,6 @@ partial class WebhookService
 
         //if (transaction != null)
         //{
-        //    Donation donation = null;
-        //    if (transaction.Type == TransactionType.Donation)
-        //    {
-        //        donation = Context.Donations.Include(d => d.Campaign.Organisation).First(d => d.TransactionId == transaction.Id);
-        //    }
-
         //    //warning_needs_response, warning_under_review, warning_closed, , under_review, charge_refunded, won, or lost
         //    switch (dispute.Status)
         //    {
