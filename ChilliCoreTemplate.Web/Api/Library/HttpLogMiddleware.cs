@@ -2,6 +2,7 @@ using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.Api;
 using ChilliCoreTemplate.Service;
 using ChilliCoreTemplate.Service.Api;
+using ChilliCoreTemplate.Web.Library;
 using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Core.Security;
 using ChilliSource.Core.Extensions;
@@ -51,6 +52,7 @@ public class HttpLogMiddleware : DelegatingHandler
         if (request.Path.HasValue && extensionsToIgnore.Any(e => request.Path.Value.EndsWith(e, StringComparison.OrdinalIgnoreCase))) return;
 
         var apiLogEntry = CreateApiLogEntryWithRequestData(httpContext);
+        var wasException = false;
 
         try
         {
@@ -84,6 +86,7 @@ public class HttpLogMiddleware : DelegatingHandler
         }
         catch (Exception ex)
         {
+            wasException = true;
             apiLogEntry.ResponseStatusCode = 500;
             apiLogEntry.ResponseContentBody = ex.Message;
             throw;
@@ -94,10 +97,12 @@ public class HttpLogMiddleware : DelegatingHandler
 
             apiLogEntry.ResponseStatusCode ??= response.StatusCode;
 
+            var exempt = !wasException && httpContext.Items.ContainsKey(HttpLogExemptAttribute.HttpContextItemKey);
+
             using (var scope = ScopeContextFactory.Instance.CreateScope())
             {
                 var config = scope.ServiceProvider.GetRequiredService<ProjectSettings>();
-                if (!config.ApiSettings.LogApiIgnore.Contains(apiLogEntry.ResponseStatusCode.GetValueOrDefault()))
+                if (!exempt && !config.ApiSettings.LogApiIgnore.Contains(apiLogEntry.ResponseStatusCode.GetValueOrDefault()))
                 {
                     apiLogEntry.ResponseTimestamp = DateTime.UtcNow;
                     apiLogEntry.ResponseContentType = response.ContentType.TruncateHard(100);

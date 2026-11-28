@@ -911,10 +911,22 @@ namespace ChilliCoreTemplate.Models
         /// Message destination
         /// </summary>
         public string Url => _section.GetString("Url");
+
+        /// <summary>
+        /// Slack member ids to mention, each with the lowest message importance that mentions them
+        /// </summary>
+        public Dictionary<string, SlackMessageImportance> Members => _section.GetSection("Members").Get<Dictionary<string, SlackMessageImportance>>();
     }
 
     public enum SlackChannelType
     {
         Default
+    }
+
+    public enum SlackMessageImportance
+    {
+        Low,
+        Normal,
+        High
     }
 }

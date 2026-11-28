@@ -41,7 +41,7 @@ namespace ChilliCoreTemplate.Service.Api
             await Context.ApiLogEntries.Where(x => x.RequestTimestamp < DateTime.UtcNow.AddDays(-14)).Take(1000).ExecuteDeleteAsync();
         }
 
-        internal async Task SaveAsync(RestClient client, RestResponse response)
+        internal async Task SaveAsync(IRestClient client, RestResponse response)
         {
             if (!_config.ApiSettings.LogApiCalls) return;
 
@@ -82,6 +82,7 @@ namespace ChilliCoreTemplate.Service.Api
                 ResponseSize = response.ContentLength,
                 ResponseTimestamp = DateTime.UtcNow
             };
+            ApplyTimings(model, response);
             await SaveAsync(model);
         }
 
@@ -109,7 +110,21 @@ namespace ChilliCoreTemplate.Service.Api
                 ResponseSize = response.ContentLength,
                 ResponseTimestamp = DateTime.UtcNow
             };
+            ApplyTimings(model, response);
             await SaveAsync(model);
+        }
+
+        /// <summary>
+        /// Uses the real request/response times when the client has a <see cref="TimingInterceptor"/>.
+        /// </summary>
+        private static void ApplyTimings(ApiLogEntry model, RestResponse response)
+        {
+            var parameters = response.Request?.Parameters;
+            if (parameters.TryGetTimestamp(TimingInterceptor.RequestTimestampKey, out var requestTimestamp))
+                model.RequestTimestamp = requestTimestamp;
+
+            if (parameters.TryGetTimestamp(TimingInterceptor.ResponseTimestampKey, out var responseTimestamp))
+                model.ResponseTimestamp = responseTimestamp;
         }
     }
 

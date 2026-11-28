@@ -190,6 +190,26 @@ namespace ChilliCoreTemplate.Web.Api
             return new JsonResult(CommonLibrary.CalculateHash(content));
         }
 
+        [HttpGet("guid")]
+        public virtual IActionResult ToShortGuid(Guid id)
+        {
+            return new JsonResult(id.ToShortGuid());
+        }
+
+        [HttpGet("shortguid")]
+        public virtual IActionResult ToGuid(string id)
+        {
+            if (String.IsNullOrWhiteSpace(id)) return this.BadRequest();
+            try
+            {
+                return new JsonResult(ShortGuid.Decode(id));
+            }
+            catch (Exception ex) when (ex is FormatException || ex is ArgumentException)
+            {
+                return this.BadRequest();
+            }
+        }
+
         [HttpGet("userkey")]
         public virtual IActionResult ServerUserkey(string password)
         {

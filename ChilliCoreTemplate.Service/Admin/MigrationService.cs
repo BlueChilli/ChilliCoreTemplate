@@ -83,6 +83,8 @@ public class MigrationService : Service<DataContext>
             case "MyFirstAdhocMigration":
                 await MyFirstAdhocMigration(bulkImport, executionInfo);
                 break;
+            default:
+                throw new Exception($"Unknown migration type: {bulkImport.Parameters}");
         }
 
         bulkImport.FinishedOn = DateTime.UtcNow;
