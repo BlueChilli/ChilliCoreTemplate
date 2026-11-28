@@ -136,24 +136,6 @@ namespace ChilliCoreTemplate.Web.Areas.Company.Controllers
                 .Call();
         }
 
-        public virtual ActionResult ChangeStatus(ChangeUserStatusModel model)
-        {
-            var user = _accountService.Get<AccountViewModel>(model.Id, visibleOnly: true);
-            model.Status = user.Status;
-            return PartialView(model);
-        }
-
-        [HttpPost, ActionName("ChangeStatus")]
-        public virtual ActionResult ChangeStatusPost(ChangeUserStatusModel model)
-        {
-            if (ModelState.IsValid)
-            {
-                _service.ChangeUserStatus(model);
-                return Mvc.Company.User_Detail.Redirect(this, new { id = model.Id });
-            }
-            return ChangeStatus(model);
-        }
-
         //public virtual ActionResult Statistics()
         //{
 

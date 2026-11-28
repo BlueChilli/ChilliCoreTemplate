@@ -9,7 +9,6 @@
                 <button-dropdown title="Manage">
                     <item mvc-modal="Mvc.Company.User_ResetPassword" asp-route-userid="@Model.Account.Id">Reset password</item>
                     <item mvc-modal="Mvc.Company.User_Update" asp-route-id="@Model.Account.Id">Change account details</item>
-                    <item mvc-modal="Mvc.Company.User_ChangeStatus" asp-route-id="@Model.Account.Id">Delete (needs discussion)</item>
                     <itempost mvc-action="Mvc.Company.User_Impersonate" asp-route-id="@Model.Account.Id" Condition="User.UserData().CanImpersonate(Model.Account)">Impersonate</itempost>
                 </button-dropdown>
             </div>
@@ -39,9 +38,8 @@
     </script>
 }
 @section modal
-    {
+{
     @await Html.PartialAsync("Layout/_Modal", new ModalViewModel { Menu = Mvc.Company.User_ResetPassword, Title = "Reset password" })
     @await Html.PartialAsync("Layout/_Modal", new ModalViewModel { Menu = Mvc.Company.User_Update, Title = "Change details" })
     @await Html.PartialAsync("Layout/_Modal", new ModalViewModel { Menu = Mvc.Company.User_ChangeRole, Title = "Change role" })
-    @await Html.PartialAsync("Layout/_Modal", new ModalViewModel { Menu = Mvc.Company.User_ChangeStatus, Title = "Change status" })
 }

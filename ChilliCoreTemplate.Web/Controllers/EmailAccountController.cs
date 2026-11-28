@@ -416,7 +416,7 @@ namespace ChilliCoreTemplate.Web.Controllers
                 })
                 .OnFailure(() =>
                 {
-                    return PartialView(model);
+                    return ChangeDetails();
                 })
                 .Call();
         }
