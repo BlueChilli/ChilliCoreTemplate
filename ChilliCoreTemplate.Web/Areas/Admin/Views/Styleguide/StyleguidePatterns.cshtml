@@ -1,0 +1,246 @@
+@model StyleguideListModel
+@*
+    Composed recipes rather than single components. The table below is real: it talks to
+    Styleguide_ListData over ajax and both filters actually work, so the wiring can be inspected in
+    devtools rather than taken on trust.
+*@
+@using (await Html.ContainerTemplateAsync(TemplateTypes.PageHeader, new PageHeaderOptions
+{
+    Description = "The shapes to copy when building a new screen. The list below is live - change a filter and watch the request."
+}))
+{
+    <button mvc-modal="@Mvc.Admin.Styleguide_DemoModal" icon="Edit" icon-placement="Left">Modal</button>
+    <button mvc-offcanvas="@Mvc.Admin.Styleguide_DemoOffCanvas" icon="View" icon-placement="Left">Offcanvas</button>
+    <button-dropdown title="Export" icon="Download">
+        <item mvc-action="@Mvc.Admin.Styleguide_Patterns">Everything</item>
+        <item mvc-action="@Mvc.Admin.Styleguide_Patterns">Current filter</item>
+    </button-dropdown>
+}
+<page>
+    @await Html.TemplateAsync(TemplateTypes.PageMessage)
+
+    <box>
+        <box-title title="List page" description="Filter bar, server-side DataTables, row actions."></box-title>
+        <box-content>
+            <filter>
+                <filter-left>
+                    @await Html.FieldTemplateInnerForAsync(m => m.Status, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+                    @await Html.FieldTemplateInnerForAsync(m => m.IsArchived, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.ArchivedList })
+                </filter-left>
+                <filter-right>
+                    @await Html.FieldTemplateInnerForAsync(m => m.Search, fieldOptions: new InputFieldTemplateOptions { PreAddOn = FieldTemplateOptions.IconAddOn("search") })
+                </filter-right>
+            </filter>
+        </box-content>
+        <box-content full-width="true">
+            <table-default class="js-table">
+                <thead class="table-light">
+                    <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table-default>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="How that list is wired" description="Filters travel as named parameters, not as column searches."></box-title>
+        <box-content>
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="text-sm font-semibold mb-2">The view</div>
+                    <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>"ajax": {
+    "url": "@@Mvc.Admin.Styleguide_ListData.Url(this.Url)",
+    "type": "POST",
+    "data": function (d) {
+        d.status = $('#Status').val();
+        d.isArchived = $('#IsArchived').val();
+    }
+},</code></pre>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="text-sm font-semibold mb-2">The controller</div>
+                    <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>[HttpPost]
+public IActionResult ListData(
+    IDataTablesRequest model,
+    string status = null,
+    bool? isArchived = null)
+{
+    ...
+    return model.GetActionResult(total, filtered.Count, page);
+}</code></pre>
+                </div>
+            </div>
+
+            <alert type="Warning">
+                <alert-title>Do not filter by column index</alert-title>
+                The older form pairs <code>api.column(5).search(value)</code> in the view with
+                <code>c.Field == "status"</code> in the service. The view addresses columns by
+                <em>position</em> and the service by <em>name</em>, so inserting a column silently shifts
+                every index below it and the filter stops working without erroring. Named parameters in the
+                <code>data</code> callback have no such coupling - and they bind straight to typed action
+                parameters, so an enum filter arrives as an enum.
+            </alert>
+
+            <p class="text-sm text-muted mb-0">
+                Free-text search still travels through <code>IDataTablesRequest.Search</code> - that one is
+                DataTables' own and needs no wiring. Note also that the unfiltered <code>total</code> is
+                recomputed on every draw purely to feed the "(filtered from N total)" label, so keep that
+                count cheap.
+            </p>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Server-side paging" description="Only one of the two ToPagedList overloads pages in SQL."></box-title>
+        <box-content>
+            <pre class="text-xs bg-surface-secondary p-4 mb-3"><code>// Pages in the database - emits OFFSET/FETCH
+query.Materialize&lt;User, UserSummaryViewModel&gt;().ToPagedList(page, size);
+
+// Enumerates the entire result set twice and pages in memory
+query.ToPagedList(page, size);</code></pre>
+            <p class="text-sm text-muted mb-0">
+                Both are in scope at most call sites and both return <code>PagedList&lt;T&gt;</code>, so the
+                wrong one compiles cleanly. The second binds to the <code>IEnumerable</code> extension in
+                <code>ChilliCoreTemplate.Models/Common/IEnumerableExtensions.cs</code>, where <code>Count()</code>,
+                <code>Skip()</code> and <code>Take()</code> resolve to <code>Enumerable</code> rather than
+                <code>Queryable</code>. Never call <code>.ToPagedList()</code> directly on an
+                <code>IQueryable</code>; if the LinqMapper cannot express the projection, materialise the
+                page first and fix it up over the fifty rows you actually fetched.
+            </p>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Detail page" description="Page header, then headings for the record, then boxes for related data."></box-title>
+        <box-content>
+            <div class="row">
+                <div class="col-lg-7">
+                    <headings title="Record details">
+                        <heading title="Reference" format="Under">REF-1000</heading>
+                        <heading title="Customer" format="Under">Jane Citizen</heading>
+                        <heading title="Status"><label type="Success">Active</label></heading>
+                        <heading title="Key" format="Under">
+                            <copy>8f3c1d20-5b7a-4e19-9a2c-6d0f4b8e7c31</copy>
+                        </heading>
+                    </headings>
+                </div>
+                <div class="col-lg-5">
+                    <p class="text-sm text-muted">
+                        Detail pages put the record's own fields in a <code>&lt;headings&gt;</code> block and
+                        everything related - activity, documents, emails - in sibling boxes or tabs. Actions
+                        go in the page header via <code>&lt;button-dropdown&gt;</code>, not inline with the
+                        fields.
+                    </p>
+                    <p class="text-sm text-muted mb-0">
+                        The page title and breadcrumb come from
+                        <code>MenuConfigByRole</code>; a view can override only the last breadcrumb segment,
+                        with <code>PageHeaderOptions.Title</code>.
+                    </p>
+                </div>
+            </div>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Page header" description="PageHeaderOptions drives the heading, breadcrumb, status labels and tabs."></box-title>
+        <box-content>
+            <pre class="text-xs bg-surface-secondary p-4 mb-3"><code>@@using (await Html.ContainerTemplateAsync(TemplateTypes.PageHeader, new PageHeaderOptions
+{
+    Heading = "Jane Citizen",
+    Title = "Details",                                 // last breadcrumb segment only
+    Description = "Shown under the heading",
+    Status = [new PageHeaderStatus("Invited", LabelType.Warning)],
+    Tabs = new List&lt;string&gt; { "Details", "Activity", "Settings" },
+    TabSplitId = 3
+}))
+{
+    &lt;button style="Primary" mvc-modal="Mvc.Admin.User_Invite"&gt;Invite&lt;/button&gt;
+}</code></pre>
+            <p class="text-sm text-muted mb-0">
+                Anything inside the <code>using</code> block becomes the button row on the right. When
+                <code>Tabs</code> is set the header renders the strip, so the view declares only
+                <code>&lt;tab-content&gt;</code> with panes numbered from 1.
+            </p>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Page messages" description="TempData survives the redirect after a post."></box-title>
+        <box-content>
+            <div class="alert alert-success">Success - dismisses itself after four seconds.</div>
+            <div class="alert alert-warning">Warning - static by default.</div>
+            <div class="alert alert-info">Info - static by default.</div>
+            <div class="alert alert-danger">Error - static by default.</div>
+            <pre class="text-xs bg-surface-secondary p-4 mt-4 mb-0"><code>TempData[PageMessage.Key()] = PageMessage.Success("User invited");
+return Mvc.Admin.User_Users.Redirect(this);
+
+@@* and in the view, once, near the top of &lt;page&gt; *@@
+@@await Html.TemplateAsync(TemplateTypes.PageMessage)</code></pre>
+        </box-content>
+    </box>
+</page>
+
+@section modal
+{
+    <modal menu="Mvc.Admin.Styleguide_DemoModal" size="Medium" />
+    <off-canvas menu="Mvc.Admin.Styleguide_DemoOffCanvas" size="Large" />
+}
+
+@section scripts
+{
+    <script>
+        var table;
+        var numberFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        $(function () {
+            table = $('.js-table').DataTable({
+                dom: 'Tgtip',
+                rowId: 'id',
+                responsive: true,
+                processing: true,
+                serverSide: true,
+                deferLoading: 0,
+                iDisplayLength: 10,
+                ajax: {
+                    url: "@Mvc.Admin.Styleguide_ListData.Url(this.Url)",
+                    type: "POST",
+                    data: function (d) {
+                        d.status = $('#Status').val();
+                        d.isArchived = $('#IsArchived').val();
+                    }
+                },
+                columns: [
+                    { data: "reference", orderable: false },
+                    { data: "customer", orderable: false },
+                    {
+                        data: "total", orderable: false, render: function (data) {
+                            return data == null ? '' : numberFormat.format(data);
+                        }
+                    },
+                    {
+                        data: "status", orderable: false, render: function (data, type, row) {
+                            return '<span class="badge bg-{0}">{1}</span>'.format(row.statusLabel, row.status);
+                        }
+                    },
+                    {
+                        data: null, orderable: false, render: function (data, type, row) {
+                            return '@{<tablebutton mvc-action="Mvc.Admin.Styleguide_Patterns" icon="View"></tablebutton>}'.format(row.id);
+                        }
+                    }
+                ],
+                drawCallback: function () { initTooltips(); }
+            });
+
+            $('#Status, #IsArchived').on('change', function () { table.ajax.reload(); });
+            $('#Search').on('keyup', function () { table.search($(this).val()).draw(); });
+
+            table.ajax.reload();
+        });
+    </script>
+}

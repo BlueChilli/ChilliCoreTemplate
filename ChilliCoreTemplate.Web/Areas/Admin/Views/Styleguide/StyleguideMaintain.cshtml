@@ -1,0 +1,106 @@
+@*
+    Everything below is read from Library/Styleguide/UpdatePrompt.md and StyleguideCatalogue, so this page
+    restates nothing - update the markdown, not this view.
+*@
+@using (await Html.ContainerTemplateAsync(TemplateTypes.PageHeader, new PageHeaderOptions
+{
+    Description = "How to keep this catalogue current, and a prompt to hand to Claude Code when you add or change a component."
+}))
+{
+    <button mvc-action="@Mvc.Admin.Styleguide_Components">Components</button>
+}
+<page>
+    @await Html.TemplateAsync(TemplateTypes.PageMessage)
+
+    <box>
+        <box-title title="The prompt" description="Click the block to copy it, replace the component name, paste it into Claude Code."></box-title>
+        <box-content>
+            @* Content rather than the text attribute: the prompt contains angle brackets, and the text
+               attribute is written into the page unescaped. *@
+            <copy>
+                <pre class="text-xs bg-surface-secondary p-4 mb-0 overflow-auto" style="max-height: 32rem;"><code>@StyleguideDocs.Prompt</code></pre>
+            </copy>
+        </box-content>
+        <box-footer>
+            <span class="text-xs text-muted">
+                Source: <code>ChilliCoreTemplate.Web/Library/Styleguide/UpdatePrompt.md</code> - embedded in the
+                assembly, and readable straight from the repo by an agent.
+            </span>
+        </box-footer>
+    </box>
+
+    @foreach (var doc in StyleguideDocs.Sections.Where(x => x.Heading != "The prompt"))
+    {
+        <box>
+            <box-title title="@doc.Heading"></box-title>
+            <box-content>
+                <pre class="text-xs mb-0 overflow-auto" style="white-space: pre-wrap;">@doc.Body</pre>
+            </box-content>
+        </box>
+    }
+
+    <box>
+        <box-title title="What is catalogued right now" description="Read live from StyleguideCatalogue, so this cannot fall behind the code."></box-title>
+        <box-content full-width="true">
+            <table-default>
+                <thead class="table-light">
+                    <tr>
+                        <th>Component</th>
+                        <th>Demo partial</th>
+                        <th>Most recent usage</th>
+                        <th>Tag helpers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in StyleguideCatalogue.Components)
+                    {
+                        <tr>
+                            <td><a href="@(Mvc.Admin.Styleguide_Components.Url(Url))#@entry.Anchor">@entry.Name</a></td>
+                            <td class="text-xs"><code>@entry.Partial</code></td>
+                            <td class="text-xs">
+                                @if (entry.CanonicalExample != null)
+                                {
+                                    <code>@entry.CanonicalExample</code>
+                                }
+                                else
+                                {
+                                    <label type="Warning">No usages</label>
+                                }
+                            </td>
+                            <td class="text-xs text-muted">@entry.Covers.Length</td>
+                        </tr>
+                    }
+                </tbody>
+            </table-default>
+        </box-content>
+        <box-footer>
+            <span class="text-xs text-muted">
+                @StyleguideCatalogue.Components.Count components covering
+                @StyleguideCatalogue.Components.Sum(x => x.Covers.Length) tag helpers.
+            </span>
+        </box-footer>
+    </box>
+
+    <box>
+        <box-title title="Deliberately excluded" description="Not an oversight - each has a written reason."></box-title>
+        <box-content full-width="true">
+            <table-default>
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 20rem;">Tag helper</th>
+                        <th>Why</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var excluded in StyleguideCatalogue.Excluded)
+                    {
+                        <tr>
+                            <td class="text-xs"><code>@excluded.Key.Name</code></td>
+                            <td class="text-sm text-muted">@excluded.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table-default>
+        </box-content>
+    </box>
+</page>

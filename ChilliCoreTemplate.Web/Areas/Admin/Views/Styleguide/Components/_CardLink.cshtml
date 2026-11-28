@@ -1,0 +1,26 @@
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <card-link link="@Mvc.Admin.Styleguide_Foundations.Url(Url)"
+                   icon="View"
+                   title="Navigates"
+                   description="Renders an anchor around the whole card." />
+    </div>
+    <div class="col-md-4 mb-4">
+        <card-link mvc-modal="@Mvc.Admin.Styleguide_DemoModal"
+                   icon="Upload"
+                   icon-class="text-primary"
+                   title="Opens a modal"
+                   description="Same card, wrapped in a span with an onclick instead." />
+    </div>
+    <div class="col-md-4 mb-4">
+        <card-link link="https://icons.getbootstrap.com/"
+                   window="New"
+                   icon="Search"
+                   title="New window"
+                   description="window=&quot;New&quot; adds target=_blank." />
+    </div>
+</div>
+<p class="text-sm text-muted mb-0">
+    The tag helper emits no grid classes, so it has to sit inside a <code>row</code>/<code>col-*</code>
+    pair or the cards will not line up.
+</p>

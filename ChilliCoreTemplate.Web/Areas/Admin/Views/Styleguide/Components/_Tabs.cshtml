@@ -1,0 +1,24 @@
+<tabs-container>
+    <tabs>
+        <tab id="901" is-active="true">Overview</tab>
+        <tab id="902">Detail</tab>
+        <tab id="903" is-split="true">Pushed right</tab>
+    </tabs>
+    <tab-content>
+        <tab-pane id="901" is-active="true">
+            <p class="mb-0">Pane ids are integers. They render as <code>#tab-901</code>.</p>
+        </tab-pane>
+        <tab-pane id="902">
+            <p class="mb-0">The second pane. Only the active pane gets <code>show active</code>.</p>
+        </tab-pane>
+        <tab-pane id="903">
+            <p class="mb-0"><code>is-split="true"</code> adds <code>ms-auto</code>, pushing that tab and
+            everything after it to the right.</p>
+        </tab-pane>
+    </tab-content>
+</tabs-container>
+
+<p class="text-sm text-muted mt-4 mb-0">
+    Page-level tabs usually come from <code>PageHeaderOptions.Tabs</code> instead - the header template
+    renders the strip and the view declares only <code>&lt;tab-content&gt;</code>. See the Patterns page.
+</p>

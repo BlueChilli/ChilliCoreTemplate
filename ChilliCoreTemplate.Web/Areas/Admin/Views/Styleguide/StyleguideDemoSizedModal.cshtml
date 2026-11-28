@@ -1,0 +1,16 @@
+@model ModalSize
+@{
+    var css = Model.GetData<string>("Css");
+    var title = "ModalSize." + Model;
+    var description = "The dialog carries modal-" + css + ".";
+}
+<modal-header title="@title" description="@description" />
+<modal-body>
+    <p class="mb-0">
+        The size is declared on the shell in the host page - <code>&lt;modal menu="..." size="@Model" /&gt;</code>
+        - not on the button that opens it, and not here in the loaded partial.
+    </p>
+</modal-body>
+<modal-footer>
+    <buttonclose>Cancel</buttonclose>
+</modal-footer>

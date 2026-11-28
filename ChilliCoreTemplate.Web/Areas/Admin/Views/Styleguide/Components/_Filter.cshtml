@@ -1,0 +1,22 @@
+@{
+    var statusList = new SelectList(new[] { "Draft", "Active", "Archived" });
+}
+<filter>
+    <filter-left>
+        <select id="demo-status" select-list="statusList" placeholder="Any status"></select>
+        <select id="demo-owner" select-list="@(new SelectList(new[] { "Me", "My team" }))" placeholder="Any owner"></select>
+    </filter-left>
+    <filter-right>
+        <div class="input-group input-group-sm input-group-inline">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" placeholder="Search" />
+        </div>
+    </filter-right>
+</filter>
+
+<p class="text-sm text-muted mt-4 mb-0">
+    <code>&lt;filter-left&gt;</code> emits no wrapper at all; <code>&lt;filter-right&gt;</code> adds
+    <code>ms-auto flex-grow-1</code>, which is what pushes search to the right. On a real list the fields
+    are bound - <code>Html.FieldTemplateInnerForAsync(m =&gt; m.Status, ...)</code> - so their ids match the
+    names the ajax <code>data</code> callback reads. See the Patterns page for the whole wiring.
+</p>

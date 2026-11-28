@@ -1,0 +1,24 @@
+@model StyleguideFormModel
+@*
+    A modal's content partial. The host page declares only the empty <modal> shell - the title lives here,
+    in <modal-header>, which is what separates this from the older Layout/_Modal form.
+*@
+@using (Html.BeginFormCustom(Mvc.Admin.Styleguide_DemoModal))
+{
+    <modal-header title="Demo modal" description="Nothing is saved. Submit to see validation inside a modal." />
+    <modal-body>
+        @Html.ValidationSummary()
+
+        @await Html.FieldTemplateForAsync(m => m.Name, options: new TemplateOptions { Template = FieldTemplateLayouts.ModalField })
+        @await Html.FieldTemplateForAsync(m => m.Status, options: new TemplateOptions { Template = FieldTemplateLayouts.ModalField, IsMandatory = true }, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+        @await Html.FieldTemplateForAsync(m => m.IsActive, options: new TemplateOptions { Template = FieldTemplateLayouts.ModalField })
+    </modal-body>
+    <modal-footer>
+        <buttonsubmit>Save</buttonsubmit>
+        <buttonclose>Cancel</buttonclose>
+    </modal-footer>
+}
+@Html.RenderCustomSection("scripts")
+<script>
+    $('#@Mvc.Admin.Styleguide_DemoModal.GetFormId()').ajaxForm({ target: '#@Mvc.Admin.Styleguide_DemoModal.GetModalId()_content' });
+</script>

@@ -1,0 +1,37 @@
+@{
+    var self = Mvc.Admin.Styleguide_Components;
+}
+<div class="d-flex flex-wrap gap-3 align-items-center mb-4">
+    <button style="Primary" mvc-action="@self">Navigate</button>
+    <button style="Neutral" mvc-modal="@Mvc.Admin.Styleguide_DemoModal">Open modal</button>
+    <button style="Neutral" mvc-offcanvas="@Mvc.Admin.Styleguide_DemoOffCanvas">Open offcanvas</button>
+    <buttonpost style="Danger" mvc-action="@self">Post</buttonpost>
+    <buttonsubmit style="Success" show-spinner="true">Submit</buttonsubmit>
+</div>
+
+<div class="d-flex flex-wrap gap-3 align-items-center mb-4">
+    <button style="Neutral" icon="View" mvc-action="@self"></button>
+    <button style="Neutral" icon="Edit" tooltip="Custom tooltip" mvc-action="@self"></button>
+    <button style="Neutral" icon="Upload" icon-placement="Left" mvc-action="@self">Import</button>
+    <button style="Neutral" icon="Download" icon-placement="Right" mvc-action="@self">Export</button>
+    <button style="Primary" mvc-action="@self" window="New">New tab</button>
+</div>
+
+<p class="text-sm text-muted mb-3">
+    <code>&lt;buttonclose&gt;Cancel&lt;/buttonclose&gt;</code> is the footer's dismiss button. It only works inside
+    <code>modal-footer</code> or <code>off-canvas-footer</code>, which tell it what to close. It is the Cancel
+    button in the modal and offcanvas opened above, and is shown here in a bare footer.
+</p>
+<off-canvas-footer class="mb-4">
+    <buttonsubmit>Save</buttonsubmit>
+    <buttonclose>Cancel</buttonclose>
+</off-canvas-footer>
+
+<p class="text-sm text-muted mb-3">
+    <code>condition</code> is a separate tag helper that suppresses whatever element it sits on. Only the
+    first of these two renders:
+</p>
+<div class="d-flex flex-wrap gap-3 align-items-center">
+    <button style="Neutral" mvc-action="@self" condition="true">condition="true"</button>
+    <button style="Neutral" mvc-action="@self" condition="false">condition="false"</button>
+</div>

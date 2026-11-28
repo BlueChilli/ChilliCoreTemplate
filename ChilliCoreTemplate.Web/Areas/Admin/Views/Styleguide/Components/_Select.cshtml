@@ -1,0 +1,15 @@
+@{
+    var stateList = new SelectList(new[] { "Draft", "Active", "Archived" });
+    var selected = new SelectList(new[] { "Weekly", "Monthly", "Quarterly" }, "Monthly");
+}
+<div class="d-flex flex-wrap gap-3 mb-4">
+    <select id="sg-state" select-list="stateList" placeholder="Set state"></select>
+    <select id="sg-frequency" select-list="selected" placeholder="Frequency"></select>
+</div>
+
+<p class="text-sm text-muted mb-0">
+    A toolbar control, not a form field - it renders <code>form-select form-select-sm w-auto</code> and is
+    not bound to a model, so nothing posts unless you read it from script. For a real field use
+    <code>Html.FieldTemplateForAsync(m =&gt; m.Status, fieldOptions: new SelectFieldTemplateOptions { SelectList = ... })</code>;
+    see the Forms page.
+</p>

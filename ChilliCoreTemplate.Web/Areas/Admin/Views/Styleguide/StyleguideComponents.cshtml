@@ -1,0 +1,136 @@
+@model IReadOnlyList<StyleguideEntry>
+@using System.IO
+@inject IWebHostEnvironment Env
+@*
+    One section per entry in StyleguideCatalogue.Components. The nav, the sections and the coverage test
+    all read that one list, so a component cannot be documented in one place and missing from another.
+*@
+@functions {
+    // The demo's own Razor source, read from the content root. Razor files are compiled and are not
+    // guaranteed to be on disk in a published build, so this degrades to no code block rather than
+    // failing - the live render above it still stands.
+    string PartialSource(string partial)
+    {
+        try
+        {
+            var file = Env.ContentRootFileProvider.GetFileInfo($"Areas/Admin/Views/Styleguide/{partial}.cshtml");
+            if (!file.Exists) return null;
+
+            using var stream = file.CreateReadStream();
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd().Trim();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}
+@{
+    // A few demos bind to a model (readonly, multiple-file-upload). Every partial gets the same one so
+    // they can declare @@model StyleguideFormModel; the rest simply ignore it.
+    var demo = new StyleguideFormModel { Name = "Jane Citizen", Reference = "REF-000123" };
+}
+@using (await Html.ContainerTemplateAsync(TemplateTypes.PageHeader, new PageHeaderOptions
+{
+    Description = $"{Model.Count} components, each rendered live. Every concrete tag helper in ChilliCoreTemplate.Web is either here or explicitly excluded - StyleguideCoverageTests fails the build otherwise."
+}))
+{
+    <button mvc-action="@Mvc.Admin.Styleguide_Maintain">How to update this</button>
+}
+<page>
+    @await Html.TemplateAsync(TemplateTypes.PageMessage)
+
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="position-sticky" style="top: 1rem;">
+                <box>
+                    <box-content>
+                        <div class="d-flex flex-column gap-1">
+                            @foreach (var entry in Model)
+                            {
+                                <a href="#@entry.Anchor" class="text-sm">@entry.Name</a>
+                            }
+                        </div>
+                    </box-content>
+                </box>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            @foreach (var entry in Model)
+            {
+                var source = PartialSource(entry.Partial);
+
+                <box id="@entry.Anchor">
+                    <box-title title="@entry.Name" description="@entry.Summary"></box-title>
+                    <box-content>
+                        @if (entry.Caveat != null)
+                        {
+                            <alert type="Warning" class="mb-5">@entry.Caveat</alert>
+                        }
+                        @if (entry.Superseded != null)
+                        {
+                            <p class="text-sm text-muted mb-5">
+                                <strong>Replaces:</strong> @entry.Superseded
+                            </p>
+                        }
+
+                        @await Html.PartialAsync(entry.Partial, demo)
+                    </box-content>
+                    <box-footer>
+                        <div class="d-flex flex-wrap gap-4 align-items-center text-xs text-muted">
+                            @if (entry.CanonicalExample != null)
+                            {
+                                <div>
+                                    Most recent usage:
+                                    <code>@entry.CanonicalExample</code>
+                                </div>
+                            }
+                            else
+                            {
+                                <div>No view uses this yet.</div>
+                            }
+                            <div class="ms-auto">
+                                @String.Join(", ", entry.Covers.Select(x => x.Name))
+                            </div>
+                        </div>
+                        @if (source != null)
+                        {
+                            <details class="mt-4">
+                                <summary class="text-sm clickable">Razor source</summary>
+                                <pre class="text-xs bg-surface-secondary p-4 mt-3 mb-0 overflow-auto"><code>@source</code></pre>
+                            </details>
+                        }
+                    </box-footer>
+                </box>
+            }
+        </div>
+    </div>
+</page>
+
+@section modal
+{
+    <modal menu="Mvc.Admin.Styleguide_DemoModal" size="Large" />
+    <off-canvas menu="Mvc.Admin.Styleguide_DemoOffCanvas" size="Large" />
+
+    @* One shell per size - the DOM id comes from the action, so the size demos need distinct actions. *@
+    <modal menu="Mvc.Admin.Styleguide_ModalSmall" size="Small" />
+    <modal menu="Mvc.Admin.Styleguide_ModalMedium" size="Medium" />
+    <modal menu="Mvc.Admin.Styleguide_ModalLarge" size="Large" />
+    <modal menu="Mvc.Admin.Styleguide_ModalExtraLarge" size="ExtraLarge" />
+    <modal menu="Mvc.Admin.Styleguide_ModalExtraExtraLarge" size="ExtraExtraLarge" />
+
+    <off-canvas menu="Mvc.Admin.Styleguide_OffCanvasSmall" size="Small" />
+    <off-canvas menu="Mvc.Admin.Styleguide_OffCanvasMedium" size="Medium" />
+    <off-canvas menu="Mvc.Admin.Styleguide_OffCanvasLarge" size="Large" />
+    <off-canvas menu="Mvc.Admin.Styleguide_OffCanvasExtraLarge" size="ExtraLarge" />
+    <off-canvas menu="Mvc.Admin.Styleguide_OffCanvasExtraExtraLarge" size="ExtraExtraLarge" />
+}
+
+@section scripts
+{
+    <script>
+        $(function () { initTooltips(); });
+    </script>
+}

@@ -1,0 +1,51 @@
+@{
+    var self = Mvc.Admin.Styleguide_Components;
+}
+<table-default>
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Renewal reminder</td>
+            <td><label type="Success">Active</label></td>
+            <td class="js-tablebutton-dropdown-demo" data-id="1"></td>
+        </tr>
+        <tr>
+            <td>Welcome series</td>
+            <td><label type="Secondary">Draft</label></td>
+            <td class="js-tablebutton-dropdown-demo" data-id="2"></td>
+        </tr>
+    </tbody>
+</table-default>
+<script>
+    (function () {
+        @* Normally returned from a DataTables render callback as '...'.format(row.id) *@
+        var actions = '@{<tablebutton-dropdown>
+            <item mvc-modal="Mvc.Admin.Styleguide_DemoModal">Edit</item>
+            <item mvc-offcanvas="Mvc.Admin.Styleguide_DemoOffCanvas">Open offcanvas</item>
+            <item mvc-action="self">View</item>
+            <itempost mvc-action="self">Export</itempost>
+        </tablebutton-dropdown>}';
+        document.querySelectorAll('.js-tablebutton-dropdown-demo').forEach(function (td) {
+            td.innerHTML = actions.replace(/\{0\}/g, td.dataset.id);
+        });
+    })();
+</script>
+<p class="text-sm text-muted mt-4 mb-0">
+    The row-level counterpart of <code>&lt;button-dropdown&gt;</code>: an icon-only toggle (three dots by
+    default) with <code>item</code> children for <code>mvc-modal</code>, <code>mvc-offcanvas</code> and
+    <code>mvc-action</code>, and <code>itempost</code> for a post. No submenus or dividers. Like
+    <code>&lt;tablebutton&gt;</code> it emits <code>{0}</code> for the row id, and it collapses its output to one
+    line with quotes escaped, so it can be written across several lines inside the JS string:
+</p>
+<pre class="text-xs bg-surface-secondary p-4 mt-3 mb-0"><code>render: function (data, type, row) {
+    return '@@{&lt;tablebutton-dropdown&gt;
+        &lt;item mvc-modal="Mvc.Admin.Company_Edit"&gt;Edit&lt;/item&gt;
+        &lt;itempost mvc-action="Mvc.Admin.Company_Export"&gt;Export&lt;/itempost&gt;
+    &lt;/tablebutton-dropdown&gt;}'.format(row.id);
+}</code></pre>

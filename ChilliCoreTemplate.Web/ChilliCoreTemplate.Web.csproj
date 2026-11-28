@@ -105,6 +105,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Rendered by the UI catalogue's Maintain page. Embedded so it resolves in a published build. -->
+    <EmbeddedResource Include="Library\Styleguide\UpdatePrompt.md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="DocumentCache\cache.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

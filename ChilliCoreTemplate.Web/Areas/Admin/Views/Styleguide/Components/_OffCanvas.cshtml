@@ -1,0 +1,55 @@
+@{
+    var sizes = new (ModalSize Size, IMvcActionDefinition Action)[]
+    {
+        (ModalSize.Small, Mvc.Admin.Styleguide_OffCanvasSmall),
+        (ModalSize.Medium, Mvc.Admin.Styleguide_OffCanvasMedium),
+        (ModalSize.Large, Mvc.Admin.Styleguide_OffCanvasLarge),
+        (ModalSize.ExtraLarge, Mvc.Admin.Styleguide_OffCanvasExtraLarge),
+        (ModalSize.ExtraExtraLarge, Mvc.Admin.Styleguide_OffCanvasExtraExtraLarge),
+    };
+}
+<p class="text-sm mb-3">
+    Same two halves as the modal: the host page declares the empty shell, the loaded partial supplies
+    header, body and footer.
+</p>
+
+<div class="d-flex flex-wrap gap-3 mb-4">
+    <button style="Primary" mvc-offcanvas="@Mvc.Admin.Styleguide_DemoOffCanvas">Open with a form</button>
+</div>
+
+<h5 class="mb-3">Sizes</h5>
+<p class="text-sm text-muted mb-3">
+    Every <code>ModalSize</code>, each with its own shell. The size lives on the shell, not the trigger.
+</p>
+<div class="d-flex flex-wrap gap-3 mb-4">
+    @foreach (var (size, action) in sizes)
+    {
+        <button style="Neutral" mvc-offcanvas="@action">@size</button>
+    }
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Host page</div>
+        <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>&lt;button mvc-offcanvas="Mvc.Admin.User_ChangeRole" asp-route-id="@@Model.Id"&gt;Change role&lt;/button&gt;
+
+@@section modal
+{
+    &lt;off-canvas menu="Mvc.Admin.User_ChangeRole" size="ExtraLarge" /&gt;
+}</code></pre>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">The loaded partial</div>
+        <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>@@using (Html.BeginFormCustom(Mvc.Admin.User_ChangeRole, new { @@class = "d-flex flex-column h-full" }))
+{
+    &lt;off-canvas-header title="Change role" /&gt;
+    &lt;off-canvas-body&gt;
+        ...
+    &lt;/off-canvas-body&gt;
+    &lt;off-canvas-footer&gt;
+        &lt;buttonsubmit&gt;Save&lt;/buttonsubmit&gt;
+        &lt;buttonclose&gt;Cancel&lt;/buttonclose&gt;
+    &lt;/off-canvas-footer&gt;
+}</code></pre>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+@foreach (var type in new[] { LabelType.Success, LabelType.Warning, LabelType.Danger, LabelType.Info })
+{
+    <alert type="@type">A plain <strong>@type</strong> alert.</alert>
+}
+
+<alert type="Info" icon="IconType.View">
+    <alert-title>With a title and an icon</alert-title>
+    The icon variant wraps the body in a flex row, so keep the content short enough to sit beside it.
+</alert>
+
+<alert type="Warning" is-dismissible="true" class="mb-0">
+    Dismissible. Add <code>auto-dismiss="true"</code> and it fades itself after four seconds - that is what
+    <code>TemplateTypes.PageMessage</code> uses.
+</alert>

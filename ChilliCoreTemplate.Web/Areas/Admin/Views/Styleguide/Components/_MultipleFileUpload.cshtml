@@ -1,0 +1,10 @@
+@model ChilliCoreTemplate.Models.Admin.StyleguideFormModel
+<multiple-file-upload destination="File" supported=".pdf,.docx,.csv" max-size="5242880" is-required="false"></multiple-file-upload>
+
+<p class="text-sm text-muted mt-4 mb-0">
+    <code>supported</code> is a comma separated extension list; it drives both the "Supported files" line and
+    the input's <code>accept</code> attribute, resolved through the mime mapping.
+    <code>max-size</code> is in bytes and defaults to 10MB.
+    Pass <code>existing-files</code> (any <code>IExistingFile</code>) to prefill the list - those post back
+    as <code>ExistingFiles[i].Guid</code> so the server can tell kept files from removed ones.
+</p>

@@ -1,0 +1,69 @@
+<table-default>
+    <caption class="caption-top">
+        <span class="h5">Recent records</span>
+        <span class="d-block text-sm text-muted">Two of twenty. Sorted by reference.</span>
+    </caption>
+    <thead class="table-light">
+        <tr>
+            <th>Reference</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>REF-1000</td>
+            <td>Jane Citizen</td>
+            <td><label type="Success">Active</label></td>
+            <td>
+                <button style="Neutral" icon="View" mvc-action="@Mvc.Admin.Styleguide_Components"></button>
+                <button style="Neutral" icon="Edit" mvc-modal="@Mvc.Admin.Styleguide_DemoModal"></button>
+            </td>
+        </tr>
+        <tr>
+            <td>REF-1001</td>
+            <td>John Citizen</td>
+            <td><label type="Secondary">Draft</label></td>
+            <td>
+                <button style="Neutral" icon="View" mvc-action="@Mvc.Admin.Styleguide_Components"></button>
+                <button style="Neutral" icon="Edit" mvc-modal="@Mvc.Admin.Styleguide_DemoModal"></button>
+            </td>
+        </tr>
+    </tbody>
+</table-default>
+
+<p class="text-sm text-muted mb-2">
+    <strong>Caption.</strong> A plain <code>&lt;caption class="caption-top"&gt;</code> gives the table a
+    heading without a surrounding <code>&lt;box-title&gt;</code> - useful when several tables sit inside one
+    box, since a box can only carry a single title. Bootstrap puts captions below the table by default, so
+    <code>caption-top</code> is doing real work here. DataTables leaves the caption alone.
+</p>
+
+<p class="text-sm text-muted mb-2">
+    <strong>Row actions.</strong> The buttons above are ordinary <code>&lt;button&gt;</code> elements with an
+    <code>mvc-*</code> attribute - always reach for <code>&lt;button&gt;</code> rather than hand-writing an
+    <code>&lt;a class="btn"&gt;</code>, even though the tag helper emits an anchor for
+    <code>mvc-action</code>. That way style, size, icon and tooltip come from the enums rather than from a
+    class string.
+</p>
+
+<p class="text-sm text-muted mb-2">
+    In a server-side list the actions column is rendered by DataTables, so it uses
+    <code>&lt;tablebutton&gt;</code> instead. That emits a <code>{0}</code> placeholder for the row id and is
+    meant to be used inside a <code>render</code> callback:
+</p>
+<pre class="text-xs bg-surface-secondary p-4 mb-0"><code>{
+    "orderable": false,
+    "data": null,
+    render: function (data, type, row) {
+        return '@@{&lt;tablebutton mvc-action="Mvc.Admin.Company_Detail" icon="View"&gt;&lt;/tablebutton&gt;}'.format(row.id);
+    }
+}</code></pre>
+
+<p class="text-sm text-muted mt-3 mb-2">
+    <code>&lt;tablebuttonpost&gt;</code> is the one-click version: it posts straight to the action for the row
+    (a full page post, no confirmation), so the action must redirect back when it is done. Use
+    <code>mvc-modal</code> instead when the user should confirm or enter anything first.
+</p>
+<pre class="text-xs bg-surface-secondary p-4 mb-0"><code>'@@{&lt;tablebuttonpost mvc-action="Mvc.Admin.Company_Impersonate" icon="Impersonate"&gt;&lt;/tablebuttonpost&gt;}'.format(row.id)</code></pre>

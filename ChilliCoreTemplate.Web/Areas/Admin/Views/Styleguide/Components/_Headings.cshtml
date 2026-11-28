@@ -1,0 +1,65 @@
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Skin: Standard (default) - a list group</div>
+        <headings title="Record details">
+            <heading title="Reference" format="Under">REF-1000</heading>
+            <heading title="Customer">Jane Citizen</heading>
+            <heading title="Status" tooltip="Where the record is up to">
+                <label type="Success">Active</label>
+            </heading>
+            <heading title="Contacts" format="Under">
+                <heading-items>
+                    <heading-item>Jane Citizen</heading-item>
+                    <heading-item>John Citizen</heading-item>
+                </heading-items>
+            </heading>
+        </headings>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Row actions - heading-action sits after the title</div>
+        <headings-card>
+            <headings-title title="Notifications"></headings-title>
+            <headings>
+                <heading title="Weekly summary">
+                    <heading-action><button mvc-action="Mvc.Admin.Styleguide_Components" icon="Edit" tooltip="Edit weekly summary"></button></heading-action>
+                    <heading-items>
+                        <heading-item>Jane Citizen</heading-item>
+                        <heading-item>John Citizen</heading-item>
+                        <heading-item>Alex Example</heading-item>
+                    </heading-items>
+                </heading>
+                <heading title="New sign-ups">
+                    <heading-action><button mvc-action="Mvc.Admin.Styleguide_Components" icon="Edit" tooltip="Edit new sign-ups"></button></heading-action>
+                    All administrators
+                </heading>
+                <heading title="File uploads"><label type="Secondary">Disabled</label></heading>
+            </headings>
+        </headings-card>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Skin: Compact - a two column grid</div>
+        <headings-card skin="Compact">
+            <headings-title title="Record details" description="Compact puts the title in a card header"></headings-title>
+            <headings>
+                <heading-subtitle>Account</heading-subtitle>
+                <heading title="Reference">REF-1000</heading>
+                <heading title="Customer">Jane Citizen</heading>
+                <heading-subtitle>Subscription</heading-subtitle>
+                <heading title="Status" tooltip="Where the record is up to"><label type="Success">Active</label></heading>
+            </headings>
+        </headings-card>
+    </div>
+</div>
+
+<p class="text-sm text-muted mb-0">
+    <code>Skin</code> is set once - on <code>&lt;headings-card&gt;</code> or <code>&lt;headings&gt;</code> -
+    and every child reads it back out of <code>TagHelperContext.Items</code>. Set it in two places with
+    different values and the children follow whichever ran first.
+    <code>format="Under"</code> puts the value below the label instead of beside it.
+    <code>tooltip</code> adds a help icon after the title in every skin and format; the page must call
+    <code>initTooltips()</code> for it to show.
+    <code>&lt;heading-action&gt;</code>, a direct child of <code>&lt;heading&gt;</code>, renders after the title
+    rather than at the end of the row, so a long value never pushes it around and rows without one still line up.
+</p>

@@ -1,0 +1,15 @@
+<p class="text-sm mb-3">
+    Emits the Google Maps script tag with the API key from <code>ProjectSettings.GoogleApis.ApiKey</code>.
+    Not rendered here - loading the real script on a reference page would cost a billable map load on every
+    visit - so this is the markup:
+</p>
+<pre class="text-xs bg-surface-secondary p-4 mb-3"><code>&lt;googleMaps libraries="places" /&gt;
+
+&lt;script&gt;
+    function initGoogleMap() { /* the callback the script calls back into */ }
+&lt;/script&gt;</code></pre>
+<p class="text-sm text-muted mb-0">
+    <code>libraries</code> is optional - <code>places</code> is what an address autocomplete
+    needs. The script is loaded <code>async defer</code> and calls
+    <code>initGoogleMap</code>, so that function has to exist before it lands.
+</p>

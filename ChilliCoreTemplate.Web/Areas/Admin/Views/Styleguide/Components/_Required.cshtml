@@ -1,0 +1,16 @@
+@{
+    var legalName = "Jane Citizen";
+    var taxNumber = (string)null;
+    var bankGroup = new List<string> { "123456", null };
+}
+<headings title="Account profile">
+    <heading title="Legal name"><required param="@legalName">@legalName</required></heading>
+    <heading title="Tax number"><required param="@taxNumber">@taxNumber</required></heading>
+    <heading title="Bank details"><required params="bankGroup">Branch and account number supplied</required></heading>
+</headings>
+
+<p class="text-sm text-muted mb-0">
+    When every value is present the tag disappears and its children render as-is; when any value is null or
+    empty the children are replaced by a <code>Required</code> badge. <code>params</code> takes a list, so
+    one tag can guard a whole group - the third row fails because the account number is missing.
+</p>

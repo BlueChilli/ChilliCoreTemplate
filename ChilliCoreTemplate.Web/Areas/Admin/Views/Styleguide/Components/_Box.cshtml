@@ -1,0 +1,21 @@
+<box class="mb-4">
+    <box-title title="Box with everything" description="Title, description, a control on the right, body and footer.">
+        <button style="Neutral" size="Small" mvc-action="@Mvc.Admin.Styleguide_Components">Action</button>
+    </box-title>
+    <box-content>
+        <p class="mb-0">Body content sits in <code>card-body</code> padding.</p>
+    </box-content>
+    <box-footer>
+        <span class="text-sm text-muted">Footer - use it for form buttons or a summary line.</span>
+    </box-footer>
+</box>
+
+<box class="mb-0">
+    <box-content>
+        <p class="mb-0">A box with only content. This is the common case.</p>
+    </box-content>
+</box>
+<p class="text-sm text-muted mt-3 mb-0">
+    <code>&lt;box-content full-width="true"&gt;</code> drops the padding, which is what list pages do so the
+    table meets the card edges.
+</p>

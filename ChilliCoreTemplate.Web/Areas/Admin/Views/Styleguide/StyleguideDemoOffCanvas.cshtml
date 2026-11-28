@@ -1,0 +1,20 @@
+@model StyleguideFormModel
+@{
+    Layout = null;
+}
+@using (Html.BeginFormCustom(Mvc.Admin.Styleguide_DemoOffCanvas, new { @class = "d-flex flex-column h-full" }))
+{
+    <off-canvas-header title="Demo offcanvas" />
+    <off-canvas-body>
+        @Html.ValidationSummary()
+
+        @await Html.FieldTemplateForAsync(m => m.Name, FieldTemplateLayouts.VerticalField)
+        @await Html.FieldTemplateForAsync(m => m.Status, options: new TemplateOptions { Template = FieldTemplateLayouts.VerticalField }, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+        @await Html.FieldTemplateForAsync(m => m.Notes, options: new TemplateOptions { Template = FieldTemplateLayouts.VerticalField, FieldSize = FieldTemplateSize.Full }, fieldOptions: new TextAreaFieldTemplateOptions { Rows = 4 })
+    </off-canvas-body>
+    <off-canvas-footer>
+        <buttonsubmit>Save</buttonsubmit>
+        <buttonclose>Cancel</buttonclose>
+    </off-canvas-footer>
+}
+@Html.RenderCustomSection("scripts")

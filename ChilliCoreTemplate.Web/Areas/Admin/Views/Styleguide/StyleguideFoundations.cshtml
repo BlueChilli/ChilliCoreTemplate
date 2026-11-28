@@ -1,0 +1,193 @@
+@*
+    Foundations. Every grid on this page loops Enum.GetValues<T>(), so a new IconType, ButtonStyle,
+    ButtonSize, LabelType or ModalSize shows up here on the next page load with no edit.
+*@
+@using (await Html.ContainerTemplateAsync(TemplateTypes.PageHeader, new PageHeaderOptions
+{
+    Description = "Colour, type, icons and the variant enums every component draws from. Nothing on this page is hand-listed - it is all enumerated from the enums themselves."
+}))
+{
+    <button mvc-action="@Mvc.Admin.Styleguide_Components">Components</button>
+}
+<page>
+    @await Html.TemplateAsync(TemplateTypes.PageMessage)
+
+    <box>
+        <box-title title="Status colours" description="LabelType. Drives badges, alerts, icon colours and PageHeaderOptions.Status."></box-title>
+        <box-content>
+            <div class="d-flex flex-wrap gap-3 mb-5">
+                @foreach (var type in Enum.GetValues<LabelType>())
+                {
+                    <label type="@type">@type</label>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-3 mb-5">
+                @foreach (var type in Enum.GetValues<LabelType>())
+                {
+                    <label-reverse type="@type">@type</label-reverse>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var type in Enum.GetValues<LabelType>())
+                {
+                    <div class="alert alert-@type.GetDescription() mb-0 py-2 px-3">alert-@type.GetDescription()</div>
+                }
+            </div>
+            <p class="text-sm text-muted mt-5 mb-0">
+                The description on each member is the Bootstrap suffix, so <code>Danger</code> becomes
+                <code>bg-danger</code> / <code>text-danger</code> / <code>alert-danger</code>.
+                <code>Pending</code> is the odd one out - its description is <code>yellow-500</code>, which
+                has no <code>alert-</code> variant, and its <code>bg-soft-</code> and <code>text-</code>
+                classes only exist if the project's stylesheet adds them - check the swatches above before using it.
+            </p>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Typography"></box-title>
+        <box-content>
+            <div class="row">
+                <div class="col-md-6">
+                    <h1>Heading 1</h1>
+                    <h2>Heading 2</h2>
+                    <h3>Heading 3</h3>
+                    <h4>Heading 4</h4>
+                    <h5>Heading 5</h5>
+                    <h6>Heading 6</h6>
+                </div>
+                <div class="col-md-6">
+                    <p>Body copy. The default paragraph size for content inside a box.</p>
+                    <p class="text-sm">Small text - <code>text-sm</code>. Used for descriptions and table meta.</p>
+                    <p class="text-xs">Extra small - <code>text-xs</code>.</p>
+                    <p class="text-muted">Muted - <code>text-muted</code>.</p>
+                    <p class="font-semibold">Semibold - <code>font-semibold</code>.</p>
+                    <p class="mb-0"><code>code</code>, <strong>strong</strong>, <em>em</em>, <a href="#">a link</a>.</p>
+                </div>
+            </div>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Buttons" description="ButtonStyle by ButtonSize. Both enums, both looped."></box-title>
+        <box-content>
+            <table class="table table-sm align-middle mb-5">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 10rem;">Style</th>
+                        @foreach (var size in Enum.GetValues<ButtonSize>())
+                        {
+                            <th>@size</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var buttonStyle in Enum.GetValues<ButtonStyle>())
+                    {
+                        <tr>
+                            <td><code>@buttonStyle</code></td>
+                            @foreach (var size in Enum.GetValues<ButtonSize>())
+                            {
+                                <td>
+                                    <button style="@buttonStyle" size="@size" mvc-modal="@Mvc.Admin.Styleguide_DemoModal">@buttonStyle</button>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <p class="text-sm text-muted mb-5">
+                <code>mvc-action</code> swaps the element to an <code>&lt;a&gt;</code> so the browser gets a
+                real href; <code>mvc-modal</code>, <code>mvc-offcanvas</code>,
+                <code>&lt;buttonpost&gt;</code> and <code>&lt;buttonsubmit&gt;</code> all stay a
+                <code>&lt;button&gt;</code>. The swatches above use <code>mvc-modal</code> - as anchors, the
+                Danger, Warning and Success variants pick up the link colour instead of the white the
+                <code>.btn-*</code> rule asks for.
+            </p>
+
+            <h5 class="mb-3">Icon placement</h5>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                @foreach (var placement in Enum.GetValues<IconPlacement>())
+                {
+                    <button style="Neutral" icon="Download" icon-placement="@placement" tooltip="IconPlacement.@placement" mvc-modal="@Mvc.Admin.Styleguide_DemoModal">Export</button>
+                }
+            </div>
+            <p class="text-sm text-muted mt-3 mb-0">
+                <code>IconPlacement.None</code> renders an icon-only square button and attaches a tooltip -
+                from <code>tooltip</code>, or the icon's own description if you do not supply one.
+            </p>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Icons" description="The whole IconType enum. Add a member and it appears here."></box-title>
+        <box-content>
+            <div class="row">
+                @foreach (var icon in Enum.GetValues<IconType>().Where(x => x != IconType.None))
+                {
+                    <div class="col-6 col-md-4 col-xl-3 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="text-xl me-3"><icon icon="@icon"></icon></div>
+                            <div>
+                                <div class="font-semibold">@icon</div>
+                                <div class="text-xs text-muted">bi-@(icon.GetData<string>("Icon"))</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <p class="text-sm text-muted mb-0">
+                Glyph names come from <a href="https://icons.getbootstrap.com/" target="_blank">Bootstrap Icons</a>.
+                Add to <code>IconType</code> in <code>Library/Template/ButtonTemplate.cs</code> rather than
+                hard-coding <code>&lt;icon type="..."&gt;</code>, so the set stays enumerable.
+            </p>
+        </box-content>
+    </box>
+
+    <box>
+        <box-title title="Widths" description="ModalSize. Sets the page container width, the modal dialog and the offcanvas panel."></box-title>
+        <box-content>
+            <table class="table table-sm mb-3">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 12rem;">ModalSize</th>
+                        <th style="width: 8rem;">Css</th>
+                        <th>Effect on &lt;page&gt;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var size in Enum.GetValues<ModalSize>())
+                    {
+                        <tr>
+                            <td><code>@size</code></td>
+                            <td><code>@(size.GetData<string>("Css"))</code></td>
+                            <td class="text-sm text-muted">
+                                @if (size == ModalSize.Small)
+                                {
+                                    <text>Centred, <code>col-xl-9</code></text>
+                                }
+                                else if (size == ModalSize.Medium)
+                                {
+                                    <text>Centred, <code>col-xl-10</code></text>
+                                }
+                                else
+                                {
+                                    <text>Full <code>container-fluid</code> width - the default</text>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="text-sm text-muted mb-0">
+                <code>&lt;page&gt;</code> defaults to <code>Large</code>. Only <code>Small</code> and
+                <code>Medium</code> centre the content; every larger value renders the same full width.
+            </p>
+        </box-content>
+    </box>
+</page>
+
+@section modal
+{
+    <modal menu="Mvc.Admin.Styleguide_DemoModal" size="Large" />
+}

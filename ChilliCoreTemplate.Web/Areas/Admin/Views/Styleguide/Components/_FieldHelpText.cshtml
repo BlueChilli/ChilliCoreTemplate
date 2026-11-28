@@ -1,0 +1,19 @@
+<div class="mb-4">
+    <label class="form-label">Organisation name</label>
+    <input type="text" class="form-control" value="Example Pty Ltd" readonly />
+    <field-help-text help-text="Shown on every email sent on your behalf"></field-help-text>
+</div>
+
+<div class="mb-4">
+    <label class="form-label">
+        Contact email
+        <field-help-text help-text="Only used for account correspondence" is-tool-tip="true"></field-help-text>
+    </label>
+    <input type="text" class="form-control" value="jane.citizen@example.com" readonly />
+</div>
+
+<p class="text-sm text-muted mb-0">
+    You rarely write this by hand - the field templates render it from
+    <code>[HelpText("...", DisplayAsTooltip = true)]</code> on the model property. An empty
+    <code>help-text</code> renders nothing.
+</p>

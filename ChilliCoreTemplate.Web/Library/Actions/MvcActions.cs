@@ -123,6 +123,30 @@ namespace ChilliCoreTemplate.Web
         public readonly IMvcActionDefinition BulkImport_Download = MvcAction();
 
         public readonly IMvcActionDefinition Migration_Import = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_Index = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_Foundations = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_Components = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_Forms = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_Patterns = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_Maintain = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_ListData = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_CustomerListJson = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_DemoModal = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_DemoOffCanvas = MvcAction();
+
+        // One action per size: a modal/offcanvas shell takes its DOM id from the action, so showing
+        // every ModalSize live needs a distinct action per size.
+        public readonly IMvcActionDefinition Styleguide_ModalSmall = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_ModalMedium = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_ModalLarge = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_ModalExtraLarge = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_ModalExtraExtraLarge = MvcAction();
+
+        public readonly IMvcActionDefinition Styleguide_OffCanvasSmall = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_OffCanvasMedium = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_OffCanvasLarge = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_OffCanvasExtraLarge = MvcAction();
+        public readonly IMvcActionDefinition Styleguide_OffCanvasExtraExtraLarge = MvcAction();
     }
 
     public class CompanyActions : MvcActionContainer

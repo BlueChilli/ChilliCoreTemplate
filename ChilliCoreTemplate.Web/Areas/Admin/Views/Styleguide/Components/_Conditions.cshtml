@@ -1,0 +1,42 @@
+@{
+    var conditions = new ConditionModel
+    {
+        Conditions =
+        [
+            new ConditionModel
+            {
+                Content = "<strong>Access</strong> to the service is available while the account is active and is subject to:",
+                Conditions =
+                [
+                    new ConditionModel { Content = "the subscription having been paid in full;" },
+                    new ConditionModel { Content = "the account holder being correctly named on the invoice;" },
+                    new ConditionModel
+                    {
+                        Content = "any support request that:",
+                        Conditions =
+                        [
+                            new ConditionModel { Content = "was raised after the account start date; and" },
+                            new ConditionModel { Content = "relates to a supported feature." }
+                        ]
+                    }
+                ]
+            },
+            new ConditionModel
+            {
+                Content = "<strong>Exclusions</strong>",
+                Conditions =
+                [
+                    new ConditionModel { Content = "Misuse of the service." },
+                    new ConditionModel { Content = "Requests raised before the account start date." }
+                ]
+            }
+        ]
+    };
+}
+<conditions data="conditions"></conditions>
+
+<p class="text-sm text-muted mt-4 mb-0">
+    Recursive - each level of <code>ConditionModel.Conditions</code> emits a nested
+    <code>&lt;ol class="nested-counter-list-levelN"&gt;</code>, so the numbering style comes from CSS rather
+    than the markup. <code>Content</code> is written as raw HTML.
+</p>

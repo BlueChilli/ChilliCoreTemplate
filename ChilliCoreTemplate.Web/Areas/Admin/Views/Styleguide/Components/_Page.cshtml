@@ -1,0 +1,8 @@
+<p class="text-sm mb-3">
+    Every portal page opens with <code>&lt;page&gt;</code> - it emits the <code>&lt;main&gt;</code>,
+    the container and the vertical stack that spaces boxes apart. This page is inside one.
+</p>
+<pre class="text-xs bg-surface-secondary p-4 mb-0"><code>&lt;page size="Medium"&gt;
+    @@await Html.TemplateAsync(TemplateTypes.PageMessage)
+    &lt;box&gt;&lt;box-content&gt;...&lt;/box-content&gt;&lt;/box&gt;
+&lt;/page&gt;</code></pre>

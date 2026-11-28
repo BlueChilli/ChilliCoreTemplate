@@ -1,0 +1,21 @@
+@model ChilliCoreTemplate.Models.Admin.StyleguideFormModel
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Value only</div>
+        <readonly asp-for="Reference" />
+        <p class="text-xs text-muted mt-2 mb-0">
+            Renders a readonly input carrying the property's own name and id, so it still posts back.
+        </p>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Friendly text, real value hidden</div>
+        <readonly asp-for="Reference" text="Jane Citizen - REF-000123" />
+        <p class="text-xs text-muted mt-2 mb-0">
+            With <code>text</code>, the visible input is unnamed and a hidden field posts the actual value.
+        </p>
+    </div>
+</div>
+<p class="text-sm text-muted mb-0">
+    Honours <code>[DisplayFormat]</code> on the property when formatting the value. Any extra attributes you
+    put on the tag are passed through to the input, except <code>id</code> and <code>name</code>.
+</p>

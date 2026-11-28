@@ -1,0 +1,25 @@
+@{
+    var self = Mvc.Admin.Styleguide_Components;
+}
+<div class="d-flex flex-wrap gap-3">
+    <button-dropdown title="Manage">
+        <item mvc-action="@self">Edit</item>
+        <item mvc-modal="@Mvc.Admin.Styleguide_DemoModal">Open modal</item>
+        <item mvc-offcanvas="@Mvc.Admin.Styleguide_DemoOffCanvas">Open offcanvas</item>
+        <item-divider />
+        <itempost mvc-action="@self">Post something</itempost>
+        <item mvc-action="@self" condition="false">Hidden by condition</item>
+    </button-dropdown>
+
+    <button-dropdown title="Export" icon="Download">
+        <item mvc-action="@self">Customers</item>
+        <submenu title="More">
+            <item mvc-action="@self">Schedule</item>
+            <item mvc-action="@self">Invoices</item>
+        </submenu>
+    </button-dropdown>
+</div>
+<p class="text-sm text-muted mt-4 mb-0">
+    A submenu switches the parent to <code>data-bs-auto-close="outside"</code> automatically, and opens on
+    hover via a registered script. Direction defaults to <code>Dropstart</code>.
+</p>

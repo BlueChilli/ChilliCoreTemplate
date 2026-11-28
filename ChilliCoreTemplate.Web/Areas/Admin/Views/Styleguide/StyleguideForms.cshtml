@@ -1,0 +1,322 @@
+@model StyleguideFormModel
+@*
+    Forms are two independent axes:
+      - the field LAYOUT (FieldTemplateLayouts) decides where the label sits;
+      - the field TEMPLATE (the fieldOptions type) decides what the control is.
+    The same model is rendered once per layout below so the difference is visible side by side.
+*@
+@using (await Html.ContainerTemplateAsync(TemplateTypes.PageHeader, new PageHeaderOptions
+{
+    Description = "Field templates and field layouts. Submitting validates and repopulates - nothing is saved."
+}))
+{
+    <button mvc-action="@Mvc.Admin.Styleguide_Patterns">Patterns</button>
+}
+<page>
+    @await Html.TemplateAsync(TemplateTypes.PageMessage)
+
+    <box>
+        <box-title title="How a field is chosen" description="Two independent decisions, made in two different places."></box-title>
+        <box-content>
+            <div class="row">
+                <div class="col-lg-6">
+                    <h5>Layout - where the label goes</h5>
+                    <p class="text-sm text-muted">
+                        Passed as <code>options: new TemplateOptions { Template = FieldTemplateLayouts.X }</code>,
+                        or as the second positional argument.
+                    </p>
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr><td><code>StandardField</code></td><td class="text-sm text-muted">Label beside the control. The default.</td></tr>
+                            <tr><td><code>VerticalField</code></td><td class="text-sm text-muted">Label above the control.</td></tr>
+                            <tr><td><code>FloatingField</code></td><td class="text-sm text-muted">Label floats inside the control.</td></tr>
+                            <tr><td><code>ModalField</code></td><td class="text-sm text-muted">Tighter spacing for modal bodies.</td></tr>
+                            <tr><td><code>OptionalField</code></td><td class="text-sm text-muted">Marks the field as optional rather than mandatory.</td></tr>
+                            <tr><td><code>HiddenField</code></td><td class="text-sm text-muted">Renders the input with no label or wrapper.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-lg-6">
+                    <h5>Template - what the control is</h5>
+                    <p class="text-sm text-muted">
+                        Chosen by the <code>fieldOptions</code> type you pass. No <code>fieldOptions</code>
+                        means the framework picks from the property type and its attributes.
+                    </p>
+                    <pre class="text-xs bg-surface-secondary p-4 mb-3"><code>@@await Html.FieldTemplateForAsync(
+    m =&gt; m.Status,
+    options: new TemplateOptions { Template = FieldTemplateLayouts.VerticalField },
+    fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })</code></pre>
+                    <p class="text-sm text-muted mb-0">
+                        <code>FieldTemplateForAsync</code> renders label plus control.
+                        <code>FieldTemplateInnerForAsync</code> renders the control only - that is what filter
+                        bars use. <code>FieldTemplateOuterForAsync</code> gives you the wrapper as a
+                        <code>using</code> block so you can put your own markup inside it.
+                    </p>
+                </div>
+            </div>
+        </box-content>
+    </box>
+
+    @using (Html.BeginFormCustom(Mvc.Admin.Styleguide_Forms, htmlAttributes: new { enctype = "multipart/form-data" }))
+    {
+        <box>
+            <box-title title="Every field template" description="StandardField layout. Submit to see validation.">
+                <buttonsubmit style="Primary">Validate</buttonsubmit>
+            </box-title>
+            <box-content>
+                @Html.ValidationSummary()
+
+                <sub-title description="No fieldOptions - the framework picks from the property type">Text</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.Name)
+                @await Html.FieldTemplateForAsync(m => m.Email, fieldOptions: new InputFieldTemplateOptions { PreAddOn = FieldTemplateOptions.IconAddOn("envelope") })
+                @await Html.FieldTemplateForAsync(m => m.Amount, fieldOptions: new InputFieldTemplateOptions { PreAddOn = FieldTemplateOptions.IconAddOn("currency-dollar") })
+                @await Html.FieldTemplateForAsync(m => m.SeatCount)
+                @await Html.FieldTemplateForAsync(m => m.Password, fieldOptions: new PasswordFieldTemplateOptions())
+                @await Html.FieldTemplateForAsync(m => m.Notes, fieldOptions: new TextAreaFieldTemplateOptions { Rows = 4 })
+                @await Html.FieldTemplateForAsync(m => m.Message, options: new TemplateOptions { FieldSize = FieldTemplateSize.Full }, fieldOptions: new HtmlFieldTemplateOptions())
+
+                <sub-title description="Each picker registers its own script, so leave AutoWireUpJavascript alone unless you are re-rendering into a modal">Dates and times</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.StartOn, fieldOptions: new DatePickerFieldTemplateOptions())
+                @* Future weekdays only, from tomorrow, with Clear instead of Today - for a follow-up date. *@
+                @await Html.FieldTemplateForAsync(m => m.FollowUpOn, fieldOptions: new DatePickerFieldTemplateOptions { PastDateEnabled = false, TodayEnabled = false, WeekendsEnabled = false, TodayButton = false, ClearButton = true })
+                @await Html.FieldTemplateForAsync(m => m.ScheduledFor, fieldOptions: new DateTimePickerFieldTemplateOptions())
+                @* The ClockPicker template casts a non-DateTime value directly to string, so bind it to a
+                   string property rather than a TimeSpan. *@
+                @await Html.FieldTemplateForAsync(m => m.ReminderAt, fieldOptions: new ClockPickerFieldTemplateOptions())
+
+                <sub-title description="Html.FieldDateRangeForAsync pairs two properties into one control">Date range</sub-title>
+                @await Html.FieldDateRangeForAsync(m => m.DateFrom, m => m.DateTo, x => x == null ? null : x.Value.ToIsoDate())
+
+                <sub-title description="All driven by a SelectList built in the controller">Choices</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.Status, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+                @await Html.FieldTemplateForAsync(m => m.ContactPerson, fieldOptions: new RadioListFieldTemplateOptions { SelectList = Model.ContactPreferenceList })
+                @await Html.FieldTemplateForAsync(m => m.InlineChoice)
+                @await Html.FieldTemplateForAsync(m => m.Topics, fieldOptions: new CheckboxListFieldTemplateOptions { SelectList = Model.TopicList })
+                @await Html.FieldTemplateForAsync(m => m.IsActive)
+
+                <sub-title description="IsAlternative renders the same checkbox as a Bootstrap switch">Toggle</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.SendReminders)
+
+                <sub-title>Files and readonly</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.File, fieldOptions: new FileFieldTemplateOptions { ButtonText = "Upload" })
+                @await Html.FieldTemplateForAsync(m => m.Logo, fieldOptions: new FileFieldTemplateOptions { ButtonText = "Upload", HasRemoveButton = true, RemoveButtonText = "Remove" })
+                @await Html.FieldTemplateForAsync(m => m.Reference, fieldOptions: new ReadonlyFieldTemplateOptions())
+            </box-content>
+            <box-footer>
+                <buttonsubmit style="Primary">Validate</buttonsubmit>
+            </box-footer>
+        </box>
+
+        <box>
+            <box-title title="Dropdowns" description="Where the options come from, and what the blank first option says."></box-title>
+            <box-content>
+                <sub-title description="An enum property renders a select with no SelectList and no fieldOptions at all">Enum-backed, no list</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.StatusFilter)
+                @await Html.FieldTemplateForAsync(m => m.Role)
+
+                <sub-title description="A SelectList built in the controller - the common case for anything from the database">List-backed</sub-title>
+                @await Html.FieldTemplateForAsync(m => m.Status, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+
+                <table class="table table-sm mt-5 mb-0">
+                    <tbody>
+                        <tr>
+                            <td style="width: 16rem;"><code>[EmptyItem]</code></td>
+                            <td class="text-sm text-muted">
+                                Adds the leading blank option. Bare, the text is empty;
+                                <code>[EmptyItem("Any status")]</code> labels it. Without the attribute a
+                                nullable field has no way back to null once a value is picked.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[Order(n)]</code></td>
+                            <td class="text-sm text-muted">
+                                On an enum member, controls where it sits in the generated list - declaration
+                                order and numeric value are usually the wrong reading order.
+                                <code>Role</code> above is declared Administrator, User, CompanyAdmin,
+                                CompanyUser but ordered 1, 4, 2, 3.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[Obsolete]</code></td>
+                            <td class="text-sm text-muted">
+                                Marks a member that has to stay because stored rows still reference it, but
+                                should not be offered for anything new. Check the rendered list when you add
+                                one: a retired member that still appears is a bug, and one that vanishes from
+                                an existing record's display is a different bug.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[Description("...")]</code></td>
+                            <td class="text-sm text-muted">
+                                The display text. Without it the member name is shown verbatim, so a member
+                                such as <code>CompanyAdmin</code> appears rather than "Company admin".
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>SelectListItem.Group</code></td>
+                            <td class="text-sm text-muted">
+                                The Select template opens an <code>&lt;optgroup&gt;</code> whenever the group
+                                name changes, so group the list before handing it over - it does not sort for
+                                you.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </box-content>
+        </box>
+
+        <box>
+            <box-title title="Searchable dropdowns" description="chosen for long lists, ajaxChosen when the list lives on the server."></box-title>
+            <box-content>
+                <div class="row">
+                    <div class="col-lg-6">
+                        @using (await Html.FieldTemplateOuterForAsync(m => m.CustomerId, new TemplateOptions { FieldSize = FieldTemplateSize.Full }))
+                        {
+                            <div class="d-flex">
+                                @await Html.FieldTemplateInnerForAsync(m => m.CustomerId, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.CustomerList })
+                                <button class="btn btn-sm btn-neutral js-add-customer text-success ms-2" type="button"><span class="pe-3"><icon icon="IconType.Create"></icon></span>Add customer</button>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-lg-6">
+                        <p class="text-sm text-muted">
+                            Type two letters to search. The field is an ordinary select rendered by the
+                            Select template - <code>chosen</code> and <code>ajaxChosen</code> are applied to
+                            it afterwards in the view's script section. Nothing about this is a tag helper.
+                        </p>
+                    </div>
+                </div>
+
+                <pre class="text-xs bg-surface-secondary p-4 mb-4"><code>$('#CustomerId').chosen({
+    width: "300px",
+    allow_single_deselect: true,
+    placeholder_text: "Any customer"
+});
+
+$('#CustomerId').ajaxChosen({
+    type: 'POST',
+    url: '@@Mvc.Admin.Styleguide_CustomerListJson.Url(Url)',
+    dataType: 'json',
+    minTermLength: 1
+}, function (data) {
+    var results = [];
+    $.each(data.data, function (i, val) {
+        results.push({ value: val.value, text: val.text });
+    });
+    return results;
+});</code></pre>
+
+                <p class="text-sm text-muted mb-2">
+                    The endpoint returns <code>Json(new { Data = records.ToSelectList(v =&gt; v.Id, t =&gt; t.Name) })</code>,
+                    which is why the callback reads <code>data.data</code> - the casing flips on the way out.
+                    Give every <code>*_ListJson</code> action this shape.
+                </p>
+
+                <p class="text-sm text-muted mb-2">
+                    <strong>Adding an entry that is not in the list.</strong> The pattern is to push a
+                    placeholder option with id <code>0</code>, select it, and fire <code>change</code>; the
+                    fields for the new record are then revealed and posted alongside, with the server
+                    treating id <code>0</code> as "create". Try the <em>Add customer</em> button above.
+                </p>
+                <pre class="text-xs bg-surface-secondary p-4 mb-3"><code>$('.js-add-customer').click(function () {
+    if ($('#CustomerId option[value="0"]').length === 0) {
+        $('#CustomerId').append('&lt;option value="0" selected="selected"&gt; &lt;/option&gt;');
+    } else {
+        $('#CustomerId').val('0');
+    }
+    $('#CustomerId').trigger('change');   // chosen only redraws on change
+});</code></pre>
+                <p class="text-sm text-muted mb-0">
+                    <code>trigger('change')</code> is the part that is easy to miss - chosen renders its own
+                    markup and will not notice an appended option otherwise.
+                </p>
+            </box-content>
+        </box>
+
+        <box>
+            <box-title title="The same three fields in four layouts" description="Only the TemplateOptions.Template differs."></box-title>
+            <box-content>
+                <div class="row">
+                    <div class="col-lg-6 mb-5">
+                        <h5 class="mb-4">StandardField</h5>
+                        @await Html.FieldTemplateForAsync(m => m.Name, options: new TemplateOptions { Template = FieldTemplateLayouts.StandardField })
+                        @await Html.FieldTemplateForAsync(m => m.Status, options: new TemplateOptions { Template = FieldTemplateLayouts.StandardField }, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+                        @await Html.FieldTemplateForAsync(m => m.IsActive, options: new TemplateOptions { Template = FieldTemplateLayouts.StandardField })
+                    </div>
+                    <div class="col-lg-6 mb-5">
+                        <h5 class="mb-4">VerticalField</h5>
+                        @await Html.FieldTemplateForAsync(m => m.Name, options: new TemplateOptions { Template = FieldTemplateLayouts.VerticalField })
+                        @await Html.FieldTemplateForAsync(m => m.Status, options: new TemplateOptions { Template = FieldTemplateLayouts.VerticalField }, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+                        @await Html.FieldTemplateForAsync(m => m.IsActive, options: new TemplateOptions { Template = FieldTemplateLayouts.VerticalField })
+                    </div>
+                    <div class="col-lg-6 mb-5">
+                        <h5 class="mb-4">FloatingField</h5>
+                        @await Html.FieldTemplateForAsync(m => m.Name, options: new TemplateOptions { Template = FieldTemplateLayouts.FloatingField }, fieldOptions: new FloatingFieldTemplateOptions())
+                        @await Html.FieldTemplateForAsync(m => m.Email, options: new TemplateOptions { Template = FieldTemplateLayouts.FloatingField }, fieldOptions: new FloatingFieldTemplateOptions())
+                    </div>
+                    <div class="col-lg-6 mb-5">
+                        <h5 class="mb-4">OptionalField</h5>
+                        @await Html.FieldTemplateForAsync(m => m.Name, options: new TemplateOptions { Template = FieldTemplateLayouts.OptionalField })
+                        @await Html.FieldTemplateForAsync(m => m.Status, options: new TemplateOptions { Template = FieldTemplateLayouts.OptionalField }, fieldOptions: new SelectFieldTemplateOptions { SelectList = Model.StatusList })
+                        @await Html.FieldTemplateForAsync(m => m.IsActive, options: new TemplateOptions { Template = FieldTemplateLayouts.OptionalField })
+                    </div>
+                </div>
+                <p class="text-sm text-muted mb-0">
+                    <code>ModalField</code> is the one used inside a modal body - open the demo modal from the
+                    Patterns page. <code>HiddenField</code> renders the control with no label at all, for
+                    when you are supplying your own surrounding markup.
+                </p>
+            </box-content>
+        </box>
+    }
+
+    <box>
+        <box-title title="Two templates not shown" description="Both need a stored file to render against."></box-title>
+        <box-content>
+            <p class="text-sm mb-2">
+                <code>ImageUploadWithPreview</code> and <code>ImageUploadWithCropit</code> expect an existing
+                image path and cropper configuration, so they are described here rather than rendered against
+                fake data. A logo field in a modal looks like this:
+            </p>
+            <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>@@await Html.FieldTemplateForAsync(
+    m =&gt; m.LogoFile,
+    options: new TemplateOptions { Template = FieldTemplateLayouts.ModalField, FieldSize = FieldTemplateSize.Large, IsMandatory = true },
+    fieldOptions: new FileFieldTemplateOptions { ButtonText = "Upload", HasRemoveButton = ..., AutoWireUpJavascript = false })</code></pre>
+        </box-content>
+    </box>
+</page>
+
+@section scripts
+{
+    <script>
+        $(function () {
+            $('#CustomerId').chosen({
+                width: "300px",
+                allow_single_deselect: true,
+                placeholder_text: "Any customer"
+            });
+
+            $('#CustomerId').ajaxChosen({
+                type: 'POST',
+                url: '@Mvc.Admin.Styleguide_CustomerListJson.Url(Url)',
+                dataType: 'json',
+                minTermLength: 1
+            }, function (data) {
+                var results = [];
+                $.each(data.data, function (i, val) {
+                    results.push({ value: val.value, text: val.text });
+                });
+                return results;
+            });
+
+            $('.js-add-customer').click(function () {
+                if ($('#CustomerId option[value="0"]').length === 0) {
+                    $('#CustomerId').append('<option value="0" selected="selected">New customer</option>');
+                } else {
+                    $('#CustomerId').val('0');
+                }
+                $('#CustomerId').trigger('change');
+            });
+        });
+    </script>
+}

@@ -56,6 +56,18 @@ namespace ChilliCoreTemplate.Web
                         cfg.Create(Mvc.Admin.Notification_List, title: "Notifications"),
                         cfg.Create(Mvc.Admin.User_Error_List, title: "Errors").SetChildren(cfg.CreateBreadcrumb(Mvc.Admin.User_Error_Detail))
                     );
+
+                // Developer tool: the routes 404 in production as well (StyleguideController.OnActionExecuting).
+                if (!AppSettingsEnvironment.IsProduction)
+                {
+                    cfg.AddRoot(Mvc.Admin.Styleguide_Index, title: "UI catalogue", icon: "palette").SetChildren(
+                        cfg.Create(Mvc.Admin.Styleguide_Foundations, title: "Foundations"),
+                        cfg.Create(Mvc.Admin.Styleguide_Components, title: "Components"),
+                        cfg.Create(Mvc.Admin.Styleguide_Forms, title: "Forms"),
+                        cfg.Create(Mvc.Admin.Styleguide_Patterns, title: "Patterns"),
+                        cfg.Create(Mvc.Admin.Styleguide_Maintain, title: "Maintain")
+                    );
+                }
             });
 
             MenuConfigByRole.Config(Role.CompanyAdmin, cfg =>

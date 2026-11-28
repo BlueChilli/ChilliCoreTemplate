@@ -1,0 +1,19 @@
+<accordion>
+    <accordion-item>
+        <accordion-header>First item - open by default</accordion-header>
+        <accordion-body>
+            The container generates its own id, and each item's index is tracked through
+            <code>TagHelperContext.Items</code>. Item one gets <code>show</code>; the rest start collapsed.
+        </accordion-body>
+    </accordion-item>
+    <accordion-item>
+        <accordion-header>Second item</accordion-header>
+        <accordion-body>
+            Opening one closes the others - <code>data-bs-parent</code> points at the generated container id.
+        </accordion-body>
+    </accordion-item>
+    <accordion-item>
+        <accordion-header>Third item</accordion-header>
+        <accordion-body>Nothing to configure; there are no attributes on any of the four tags.</accordion-body>
+    </accordion-item>
+</accordion>

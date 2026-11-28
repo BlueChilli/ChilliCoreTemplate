@@ -1,0 +1,18 @@
+<div class="d-flex flex-wrap gap-3 mb-4">
+    @foreach (var type in Enum.GetValues<LabelType>())
+    {
+        <label type="@type">@type</label>
+    }
+</div>
+<div class="d-flex flex-wrap gap-3 mb-4">
+    @foreach (var type in Enum.GetValues<LabelType>())
+    {
+        <label-reverse type="@type">@type</label-reverse>
+    }
+</div>
+<p class="text-sm text-muted mb-0">
+    <code>&lt;label&gt;</code> only becomes a badge when a <code>type</code> attribute is present, so form
+    labels are untouched. <code>&lt;label-reverse&gt;</code> is the soft variant -
+    <code>bg-soft-*</code> plus <code>text-*</code>. Status enums often carry their label colour as data:
+    <code>@@item.Status.GetData&lt;LabelType&gt;("LabelType")</code>.
+</p>

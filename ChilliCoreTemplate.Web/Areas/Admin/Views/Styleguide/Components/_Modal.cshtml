@@ -1,0 +1,63 @@
+<p class="text-sm mb-3">
+    Two halves. The host page declares the empty shell and the trigger; the action's partial supplies the
+    content, including its own header.
+</p>
+
+@{
+    var sizes = new (ModalSize Size, IMvcActionDefinition Action)[]
+    {
+        (ModalSize.Small, Mvc.Admin.Styleguide_ModalSmall),
+        (ModalSize.Medium, Mvc.Admin.Styleguide_ModalMedium),
+        (ModalSize.Large, Mvc.Admin.Styleguide_ModalLarge),
+        (ModalSize.ExtraLarge, Mvc.Admin.Styleguide_ModalExtraLarge),
+        (ModalSize.ExtraExtraLarge, Mvc.Admin.Styleguide_ModalExtraExtraLarge),
+    };
+}
+<div class="d-flex flex-wrap gap-3 mb-4">
+    <button style="Primary" mvc-modal="@Mvc.Admin.Styleguide_DemoModal">Open with a form</button>
+</div>
+
+<h5 class="mb-3">Sizes</h5>
+<p class="text-sm text-muted mb-3">
+    Every <code>ModalSize</code>, each with its own shell. The size lives on the shell, not the trigger.
+</p>
+<div class="d-flex flex-wrap gap-3 mb-4">
+    @foreach (var (size, action) in sizes)
+    {
+        <button style="Neutral" mvc-modal="@action">@size</button>
+    }
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">Host page</div>
+        <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>&lt;button style="Primary" mvc-modal="Mvc.Admin.Styleguide_DemoModal"&gt;Open&lt;/button&gt;
+
+@@section modal
+{
+    &lt;modal menu="Mvc.Admin.Styleguide_DemoModal" size="Large" /&gt;
+}</code></pre>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="text-sm font-semibold mb-2">The loaded partial</div>
+        <pre class="text-xs bg-surface-secondary p-4 mb-0"><code>@@using (Html.BeginFormCustom(Mvc.Admin.Styleguide_DemoModal))
+{
+    &lt;modal-header title="Edit details" /&gt;
+    &lt;modal-body&gt;
+        @@Html.ValidationSummary()
+        ...
+    &lt;/modal-body&gt;
+    &lt;modal-footer&gt;
+        &lt;buttonsubmit&gt;Save&lt;/buttonsubmit&gt;
+        &lt;buttonclose&gt;Cancel&lt;/buttonclose&gt;
+    &lt;/modal-footer&gt;
+}</code></pre>
+    </div>
+</div>
+
+<p class="text-sm text-muted mb-0">
+    The older form - <code>Html.PartialAsync("Layout/_Modal", new ModalViewModel { Title = "..." })</code> -
+    puts the title on the host page instead. It is still in most views, so expect to meet it.
+    The two are not interchangeable: the tag helper has no
+    <code>title</code>, so a partial written for one needs its header moved when you switch.
+</p>

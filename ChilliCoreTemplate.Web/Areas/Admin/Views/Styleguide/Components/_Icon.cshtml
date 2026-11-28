@@ -1,0 +1,28 @@
+<div class="d-flex flex-wrap gap-5 align-items-center mb-4 text-xl">
+    <icon icon="IconType.View"></icon>
+    <icon icon="IconType.Delete" style="LabelType.Danger"></icon>
+    <icon icon="IconType.Create" style="LabelType.Success"></icon>
+    <icon icon="IconType.Search" style="LabelType.Info" show-tooltip="true" tooltip="Tooltip text"></icon>
+    <icon type="stars"></icon>
+</div>
+
+<table class="table table-sm mb-0">
+    <tbody>
+        <tr>
+            <td style="width: 22rem;"><code>&lt;icon icon="IconType.View"&gt;&lt;/icon&gt;</code></td>
+            <td class="text-sm text-muted">From the enum. Preferred - keeps the icon set enumerable.</td>
+        </tr>
+        <tr>
+            <td><code>style="LabelType.Danger"</code></td>
+            <td class="text-sm text-muted">Adds <code>text-danger</code> from <code>LabelType</code>.</td>
+        </tr>
+        <tr>
+            <td><code>show-tooltip="true"</code></td>
+            <td class="text-sm text-muted">Uses <code>tooltip</code>, falling back to the enum member's description.</td>
+        </tr>
+        <tr>
+            <td><code>&lt;icon type="stars"&gt;&lt;/icon&gt;</code></td>
+            <td class="text-sm text-muted">Raw Bootstrap Icons glyph. Escape hatch - add to <code>IconType</code> instead where you can.</td>
+        </tr>
+    </tbody>
+</table>

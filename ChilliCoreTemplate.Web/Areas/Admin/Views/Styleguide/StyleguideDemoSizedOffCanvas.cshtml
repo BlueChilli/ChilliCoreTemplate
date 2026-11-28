@@ -1,0 +1,18 @@
+@model ModalSize
+@{
+    Layout = null;
+    var css = Model.GetData<string>("Css");
+    var title = "ModalSize." + Model;
+}
+<div class="d-flex flex-column h-full">
+    <off-canvas-header title="@title" />
+    <off-canvas-body>
+        <p class="mb-0">
+            The panel carries <code>offcanvas-size-@css</code>, from
+            <code>&lt;off-canvas menu="..." size="@Model" /&gt;</code> on the host page.
+        </p>
+    </off-canvas-body>
+    <off-canvas-footer>
+        <buttonclose>Cancel</buttonclose>
+    </off-canvas-footer>
+</div>
