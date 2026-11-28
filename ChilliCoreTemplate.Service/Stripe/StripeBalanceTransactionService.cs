@@ -10,7 +10,8 @@ namespace ChilliCoreTemplate.Service;
 
 public partial class StripeService
 {
-    public ServiceResult<List<BalanceTransaction>> BalanceTransaction_List(string payoutId, string accountId = null)
+    /// <param name="type">Only balance transactions of this type (e.g. charge, payment, refund); null for every type</param>
+    public ServiceResult<List<BalanceTransaction>> BalanceTransaction_List(string payoutId, string accountId = null, string type = null)
     {
         try
         {
@@ -25,7 +26,7 @@ public partial class StripeService
             while (isMore)
             {
                 var detailsForTransfer = service.List(
-                    new BalanceTransactionListOptions { Payout = payoutId, StartingAfter = lastId, Limit = limit, Expand = new List<string> { "data.source" } },
+                    new BalanceTransactionListOptions { Payout = payoutId, Type = type, StartingAfter = lastId, Limit = limit, Expand = new List<string> { "data.source" } },
                     CreateRequestOptions(accountId));
 
                 isMore = detailsForTransfer.Count() == limit;

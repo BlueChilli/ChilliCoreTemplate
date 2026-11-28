@@ -42,6 +42,9 @@
     <Content Include="test.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <None Update="Mocks\MockData\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Remove="TestView2.cshtml" />
     <None Remove="TestView.cshtml" />
   </ItemGroup>

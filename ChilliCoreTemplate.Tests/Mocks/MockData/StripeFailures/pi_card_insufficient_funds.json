@@ -1,0 +1,102 @@
+{
+  "id": "pi_test_insufficient_funds",
+  "object": "payment_intent",
+  "amount": 33220,
+  "created": 1792825537,
+  "currency": "aud",
+  "customer": "cus_test_client",
+  "livemode": true,
+  "metadata": {
+    "System": "https://www.example.com",
+    "TransactionId": "3003"
+  },
+  "last_payment_error": {
+    "advice_code": "try_again_later",
+    "charge": "ch_test_insufficient_funds",
+    "code": "card_declined",
+    "decline_code": "insufficient_funds",
+    "doc_url": "https://stripe.com/docs/error-codes/card-declined",
+    "message": "Your card has insufficient funds. Use a different payment method to complete this purchase.",
+    "network_advice_code": "02",
+    "network_decline_code": "51",
+    "payment_method": {
+      "id": "pm_test_insufficient_funds",
+      "object": "payment_method",
+      "billing_details": {
+        "email": "customer@example.com",
+        "name": "Test Customer"
+      },
+      "card": {
+        "brand": "visa",
+        "checks": {
+          "cvc_check": "pass"
+        },
+        "country": "AU",
+        "display_brand": "eftpos_australia",
+        "exp_month": 6,
+        "exp_year": 2030,
+        "fingerprint": "fp_test_insufficient_funds",
+        "funding": "debit",
+        "last4": "4242"
+      },
+      "livemode": true,
+      "type": "card"
+    },
+    "payment_method_type": "card",
+    "type": "card_error"
+  },
+  "latest_charge": {
+    "id": "ch_test_insufficient_funds",
+    "object": "charge",
+    "amount": 33220,
+    "billing_details": {
+      "email": "customer@example.com",
+      "name": "Test Customer"
+    },
+    "created": 1792826117,
+    "currency": "aud",
+    "customer": "cus_test_client",
+    "failure_code": "card_declined",
+    "failure_message": "Your card has insufficient funds. Use a different payment method to complete this purchase.",
+    "livemode": true,
+    "metadata": {
+      "System": "https://www.example.com",
+      "TransactionId": "3003"
+    },
+    "outcome": {
+      "advice_code": "try_again_later",
+      "network_advice_code": "02",
+      "network_decline_code": "51",
+      "network_status": "declined_by_network",
+      "reason": "insufficient_funds",
+      "risk_level": "normal",
+      "seller_message": "The bank returned the decline code `insufficient_funds`.",
+      "type": "issuer_declined"
+    },
+    "paid": false,
+    "payment_intent": "pi_test_insufficient_funds",
+    "payment_method": "pm_test_insufficient_funds",
+    "payment_method_details": {
+      "card": {
+        "brand": "visa",
+        "checks": {
+          "cvc_check": "pass"
+        },
+        "country": "AU",
+        "exp_month": 6,
+        "exp_year": 2030,
+        "fingerprint": "fp_test_insufficient_funds",
+        "funding": "debit",
+        "last4": "4242",
+        "network": "eftpos_au"
+      },
+      "type": "card"
+    },
+    "status": "failed"
+  },
+  "payment_method_types": [
+    "card"
+  ],
+  "setup_future_usage": "off_session",
+  "status": "requires_payment_method"
+}

@@ -20,6 +20,11 @@ public static class StripeConstants
 
     public const string COMPANYID = "CompanyId";
     public const string SYSTEM = "System";
+
+    /// <summary>Payment method metadata: why it must not be charged again automatically (a <see cref="StripeFailureKey"/>). Set by StripeService.PaymentMethod_SetDoNotRetry.</summary>
+    public const string DONOTRETRY = "DoNotRetry";
+    /// <summary>Payment method metadata: when <see cref="DONOTRETRY"/> was set (ISO 8601, UTC)</summary>
+    public const string DONOTRETRYON = "DoNotRetryOn";
 }
 
 public static class StripeErrorCodes

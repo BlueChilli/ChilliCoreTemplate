@@ -1,0 +1,101 @@
+{
+  "id": "pi_test_card_velocity_exceeded",
+  "object": "payment_intent",
+  "amount": 31020,
+  "created": 1791418066,
+  "currency": "aud",
+  "customer": "cus_test_client",
+  "livemode": true,
+  "metadata": {
+    "System": "https://www.example.com",
+    "TransactionId": "3003"
+  },
+  "last_payment_error": {
+    "advice_code": "do_not_try_again",
+    "charge": "ch_test_card_velocity_exceeded",
+    "code": "card_declined",
+    "decline_code": "card_velocity_exceeded",
+    "doc_url": "https://stripe.com/docs/error-codes/card-declined",
+    "message": "Your card's balance, credit limit, or transaction amount limit was exceeded. Contact your card issuer.",
+    "network_decline_code": "61",
+    "payment_method": {
+      "id": "pm_test_card_velocity_exceeded",
+      "object": "payment_method",
+      "billing_details": {
+        "email": "customer@example.com",
+        "name": "Test Customer"
+      },
+      "card": {
+        "brand": "mastercard",
+        "checks": {
+          "cvc_check": "pass"
+        },
+        "country": "AU",
+        "display_brand": "eftpos_australia",
+        "exp_month": 2,
+        "exp_year": 2029,
+        "fingerprint": "fp_test_card_velocity_exceeded",
+        "funding": "debit",
+        "last4": "4444"
+      },
+      "livemode": true,
+      "type": "card"
+    },
+    "payment_method_type": "card",
+    "type": "card_error"
+  },
+  "latest_charge": {
+    "id": "ch_test_card_velocity_exceeded",
+    "object": "charge",
+    "amount": 31020,
+    "billing_details": {
+      "email": "customer@example.com",
+      "name": "Test Customer"
+    },
+    "created": 1791430705,
+    "currency": "aud",
+    "customer": "cus_test_client",
+    "failure_code": "card_declined",
+    "failure_message": "Your card's balance, credit limit, or transaction amount limit was exceeded. Contact your card issuer.",
+    "livemode": true,
+    "metadata": {
+      "System": "https://www.example.com",
+      "TransactionId": "3003"
+    },
+    "outcome": {
+      "advice_code": "do_not_try_again",
+      "network_advice_code": null,
+      "network_decline_code": "61",
+      "network_status": "declined_by_network",
+      "reason": "card_velocity_exceeded",
+      "risk_level": "normal",
+      "seller_message": "The bank returned the decline code `card_velocity_exceeded`.",
+      "type": "issuer_declined"
+    },
+    "paid": false,
+    "payment_intent": "pi_test_card_velocity_exceeded",
+    "payment_method": "pm_test_card_velocity_exceeded",
+    "payment_method_details": {
+      "card": {
+        "brand": "mastercard",
+        "checks": {
+          "cvc_check": "pass"
+        },
+        "country": "AU",
+        "exp_month": 2,
+        "exp_year": 2029,
+        "fingerprint": "fp_test_card_velocity_exceeded",
+        "funding": "debit",
+        "last4": "4444",
+        "network": "eftpos_au"
+      },
+      "type": "card"
+    },
+    "status": "failed"
+  },
+  "payment_method_types": [
+    "card"
+  ],
+  "setup_future_usage": "off_session",
+  "status": "requires_payment_method"
+}

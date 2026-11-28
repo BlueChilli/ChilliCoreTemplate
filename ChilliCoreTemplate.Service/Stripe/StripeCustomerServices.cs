@@ -13,7 +13,7 @@ namespace ChilliCoreTemplate.Service
     public partial class StripeService
     {
 
-        public ServiceResult<Customer> Customer_AddOrUpdate(StripeCustomerEditModel model, string accountId = null)
+        public virtual ServiceResult<Customer> Customer_AddOrUpdate(StripeCustomerEditModel model, string accountId = null)
         {
             if (!model.Metadata.ContainsKey(SYSTEM)) model.Metadata.Add(SYSTEM, _config.BaseUrl);
 
@@ -149,7 +149,7 @@ namespace ChilliCoreTemplate.Service
             }
         }
 
-        public ServiceResult<List<PaymentMethod>> Customer_PaymentMethods(string id)
+        public virtual ServiceResult<List<PaymentMethod>> Customer_PaymentMethods(string id)
         {
             try
             {

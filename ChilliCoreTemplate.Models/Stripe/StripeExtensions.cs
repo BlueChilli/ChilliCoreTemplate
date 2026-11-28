@@ -1,4 +1,6 @@
-﻿using Humanizer;
+﻿using ChilliSource.Cloud.Core;
+using ChilliSource.Core.Extensions;
+using Humanizer;
 using Stripe;
 using System;
 using System.Collections.Generic;
@@ -93,5 +95,68 @@ public static class StripeExtensions
             return baseUrl == config.BaseUrl;
         }
         return false;
+    }
+
+    /// <summary>The payment method was flagged by StripeService.PaymentMethod_SetDoNotRetry; the customer has to update it</summary>
+    public static bool IsDoNotRetry(this PaymentMethod method)
+    {
+        return method.Metadata != null && method.Metadata.TryGetValue(StripeConstants.DONOTRETRY, out var reason) && !String.IsNullOrEmpty(reason);
+    }
+
+    /// <summary>Both payment methods are the same card, or the same bank account (BECS)</summary>
+    public static bool FingerprintMatch(this PaymentMethod method, PaymentMethod other)
+    {
+        if (method.Card != null && other.Card != null)
+        {
+            return method.Card.Fingerprint == other.Card.Fingerprint;
+        }
+        if (method.AuBecsDebit != null && other.AuBecsDebit != null)
+        {
+            return method.AuBecsDebit.Fingerprint == other.AuBecsDebit.Fingerprint;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The failed charge on a payment intent: its latest charge, when that was expanded (or attached by StripeService after a failure)
+    /// and is the one the error names. Null if none was made or it isn't loaded.
+    /// </summary>
+    public static Charge FailedCharge(this PaymentIntent intent, string chargeId)
+    {
+        var charge = intent?.LatestCharge;
+        if (charge == null) return null;
+        return chargeId == null || charge.Id == chargeId ? charge : null;
+    }
+
+    /// <summary>A string field Stripe sent that this Stripe.net version doesn't model (e.g. advice_code, failure_code on an error)</summary>
+    public static string RawString(this StripeEntity entity, string field)
+    {
+        return (string)entity?.RawJObject?[field];
+    }
+
+    /// <summary>The country's name, or the code Stripe sent if it isn't a known <see cref="Country"/></summary>
+    public static string CountryLong(this Address address)
+    {
+        return Enum.TryParse<Country>(address.Country, out var country) ? country.GetDescription() : address.Country;
+    }
+
+    public static string AddressFormatted(this Address address)
+    {
+        return address.Line1 == null ? $"{address.City} {address.State} {address.PostalCode}, {address.CountryLong()}" : $"{address.Line1}, {address.City} {address.State} {address.PostalCode}, {address.CountryLong()}";
+    }
+
+    /// <summary>A failed Stripe call as a ServiceResult: Key is the <see cref="StripeFailureKey"/>, Error is Stripe's message</summary>
+    public static ServiceResult<T> CreateServiceResultError<T>(this StripeException stripeException)
+    {
+        var error = stripeException.StripeError;
+        var key = StripeFailureKey.FromError(error).ToString();
+
+        var message = error.PaymentIntent?.Status switch
+        {
+            "processing" => "A payment is already being processed",
+            "succeeded" => "This payment has already succeeded",
+            _ => error.Message
+        };
+        return ServiceResult<T>.AsError(key, message);
     }
 }

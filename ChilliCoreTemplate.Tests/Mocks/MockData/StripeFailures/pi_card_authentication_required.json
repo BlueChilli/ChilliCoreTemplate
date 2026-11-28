@@ -1,0 +1,101 @@
+{
+  "id": "pi_test_authentication_required",
+  "object": "payment_intent",
+  "amount": 33347,
+  "created": 1791159860,
+  "currency": "aud",
+  "customer": "cus_test_client",
+  "livemode": true,
+  "metadata": {
+    "System": "https://www.example.com",
+    "TransactionId": "3003"
+  },
+  "last_payment_error": {
+    "advice_code": "try_again_later",
+    "charge": "ch_test_authentication_required",
+    "code": "authentication_required",
+    "decline_code": "authentication_required",
+    "doc_url": "https://stripe.com/docs/error-codes/authentication-required",
+    "message": "This payment requires authentication. If the customer is off session, ask them to return to your application and complete the payment.",
+    "network_decline_code": "65",
+    "payment_method": {
+      "id": "pm_test_authentication_required",
+      "object": "payment_method",
+      "billing_details": {
+        "email": "customer@example.com",
+        "name": "Test Customer"
+      },
+      "card": {
+        "brand": "mastercard",
+        "checks": {
+          "cvc_check": "pass"
+        },
+        "country": "AU",
+        "display_brand": "eftpos_australia",
+        "exp_month": 6,
+        "exp_year": 2029,
+        "fingerprint": "fp_test_authentication_required",
+        "funding": "debit",
+        "last4": "4444"
+      },
+      "livemode": true,
+      "type": "card"
+    },
+    "payment_method_type": "card",
+    "type": "card_error"
+  },
+  "latest_charge": {
+    "id": "ch_test_authentication_required",
+    "object": "charge",
+    "amount": 33347,
+    "billing_details": {
+      "email": "customer@example.com",
+      "name": "Test Customer"
+    },
+    "created": 1791159860,
+    "currency": "aud",
+    "customer": "cus_test_client",
+    "failure_code": "authentication_required",
+    "failure_message": "This payment requires authentication. If the customer is off session, ask them to return to your application and complete the payment.",
+    "livemode": true,
+    "metadata": {
+      "System": "https://www.example.com",
+      "TransactionId": "3003"
+    },
+    "outcome": {
+      "advice_code": "try_again_later",
+      "network_advice_code": null,
+      "network_decline_code": "65",
+      "network_status": "declined_by_network",
+      "reason": "authentication_required",
+      "risk_level": "normal",
+      "seller_message": "The bank returned the decline code `authentication_required`.",
+      "type": "issuer_declined"
+    },
+    "paid": false,
+    "payment_intent": "pi_test_authentication_required",
+    "payment_method": "pm_test_authentication_required",
+    "payment_method_details": {
+      "card": {
+        "brand": "mastercard",
+        "checks": {
+          "cvc_check": null
+        },
+        "country": "AU",
+        "exp_month": 6,
+        "exp_year": 2029,
+        "fingerprint": "fp_test_authentication_required",
+        "funding": "debit",
+        "last4": "4444",
+        "network": "eftpos_au"
+      },
+      "type": "card"
+    },
+    "status": "failed"
+  },
+  "payment_method_types": [
+    "card"
+  ],
+  "setup_future_usage": null,
+  "status": "requires_payment_method"
+}

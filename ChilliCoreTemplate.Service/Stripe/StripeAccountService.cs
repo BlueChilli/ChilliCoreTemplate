@@ -5,6 +5,8 @@ using ChilliSource.Cloud.Core;
 using ChilliSource.Core.Extensions;
 using Stripe;
 using System;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace ChilliCoreTemplate.Service
 {
@@ -29,7 +31,26 @@ namespace ChilliCoreTemplate.Service
             }
         }
 
-        public ServiceResult<Account> Account_Create(Company company, UserData user, bool isIndividual)
+        /// <summary>The platform's own account (GET /v1/account). Stripe.net 40+ dropped AccountService.GetSelf, so this calls the endpoint directly.</summary>
+        public virtual async Task<ServiceResult<Account>> Account_GetPlatform()
+        {
+            try
+            {
+                var response = await _client.RequestAsync<Account>(HttpMethod.Get, "/v1/account", null, null);
+                return ServiceResult<Account>.AsSuccess(response);
+            }
+            catch (Exception ex)
+            {
+                if (ex is not StripeException)
+                {
+                    ex.LogException();
+                }
+                return ServiceResult<Account>.AsError(ex.Message);
+            }
+        }
+
+        /// <param name="custom">Project settings for the account, e.g. legal name, tax id, MCC, payout schedule or DebitNegativeBalances</param>
+        public ServiceResult<Account> Account_Create(Company company, UserData user, bool isIndividual, Action<AccountCreateOptions> custom = null)
         {
             try
             {
@@ -88,6 +109,7 @@ namespace ChilliCoreTemplate.Service
                         //Phone = CommonLibrary.PhoneFormat(user.Phone, user.Address.Region)
                     };
                 }
+                custom?.Invoke(account);
                 var response = service.Create(account);
                 return ServiceResult<Account>.AsSuccess(response);
             }
@@ -155,6 +177,24 @@ namespace ChilliCoreTemplate.Service
             catch (Exception ex)
             {
                 if (!(ex is StripeException))
+                {
+                    ex.LogException();
+                }
+                return ServiceResult.AsError(ex.Message);
+            }
+        }
+
+        public async Task<ServiceResult> Account_DeleteAsync(string id)
+        {
+            try
+            {
+                var service = new AccountService(_client);
+                await service.DeleteAsync(id);
+                return ServiceResult.AsSuccess();
+            }
+            catch (Exception ex)
+            {
+                if (ex is not StripeException)
                 {
                     ex.LogException();
                 }

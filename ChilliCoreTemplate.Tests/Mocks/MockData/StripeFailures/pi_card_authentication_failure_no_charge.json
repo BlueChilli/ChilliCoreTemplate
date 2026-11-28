@@ -1,0 +1,49 @@
+{
+  "id": "pi_test_authentication_failure",
+  "object": "payment_intent",
+  "amount": 11393,
+  "created": 1792376461,
+  "currency": "aud",
+  "customer": "cus_test_client",
+  "livemode": true,
+  "metadata": {
+    "System": "https://www.example.com",
+    "TransactionId": "3003"
+  },
+  "last_payment_error": {
+    "code": "payment_intent_authentication_failure",
+    "doc_url": "https://stripe.com/docs/error-codes/payment-intent-authentication-failure",
+    "message": "The provided PaymentMethod has failed authentication. You can provide payment_method_data or a new PaymentMethod to attempt to fulfill this PaymentIntent again.",
+    "payment_method": {
+      "id": "pm_test_authentication_failure",
+      "object": "payment_method",
+      "billing_details": {
+        "email": "customer@example.com",
+        "name": "Test Customer"
+      },
+      "card": {
+        "brand": "mastercard",
+        "checks": {
+          "cvc_check": "pass"
+        },
+        "country": "AU",
+        "display_brand": "eftpos_australia",
+        "exp_month": 1,
+        "exp_year": 2028,
+        "fingerprint": "fp_test_authentication_failure",
+        "funding": "credit",
+        "last4": "4444"
+      },
+      "livemode": true,
+      "type": "card"
+    },
+    "payment_method_type": "card",
+    "type": "invalid_request_error"
+  },
+  "latest_charge": null,
+  "payment_method_types": [
+    "card"
+  ],
+  "setup_future_usage": "off_session",
+  "status": "requires_payment_method"
+}

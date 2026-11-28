@@ -147,16 +147,11 @@ partial class WebhookService
             //case Stripe.Events.PayoutPaid:
             //    result = ProcessPayoutPaid(stripeEvent);
             //    break;
-            //case Stripe.Events.TransferCreated:
-            //case Stripe.Events.TransferUpdated:
-            //    result = ProcessTransfer(stripeEvent);
-            //    break;
+            EventTypes.TransferCreated or EventTypes.TransferUpdated => ProcessTransfer(stripeEvent, scope),
             //case Stripe.Events.TransferFailed:
             //    result = ProcessTransferFailed(stripeEvent);
             //    break;
-            //case Stripe.Events.InvoiceUpcoming:
-            //    result = ProcessInvoiceUpcoming(stripeEvent);
-            //    break;
+            EventTypes.InvoiceUpcoming => ProcessInvoiceUpcoming(stripeEvent, scope),
             EventTypes.InvoicePaymentSucceeded => await ProcessInvoicePaid(stripeEvent, scope),
             EventTypes.InvoicePaymentFailed => await ProcessInvoicePaymentFailed(stripeEvent, scope),
             //case Stripe.Events.AccountUpdated:
@@ -165,9 +160,8 @@ partial class WebhookService
             //case Stripe.Events.PaymentIntentSucceeded:
             //    result = Stripe_ProcessPaymentIntentSucceeded(stripeEvent);
             //    break;
-            //case Stripe.Events.CustomerSubscriptionDeleted:
-            //    result = ProcessSubscriptionDeleted(stripeEvent);
-            //    break;
+            EventTypes.CustomerSubscriptionDeleted => ProcessSubscriptionDeleted(stripeEvent, scope),
+            EventTypes.MandateUpdated => await ProcessMandateUpdated(stripeEvent, scope),
             //case Stripe.Events.CustomerDeleted:
             //    result = ProcessCustomerDeleted(stripeEvent);
             //    break;
@@ -283,10 +277,11 @@ partial class WebhookService
         return ServiceResult.AsSuccess();
     }
 
-    private ServiceResult ProcessTransfer(Stripe.Event stripeEvent)
+    private static ServiceResult ProcessTransfer(Stripe.Event stripeEvent, IServiceScope scope)
     {
         string jsonData = JsonConvert.SerializeObject(stripeEvent.Data.Object);
         //var model = Mapper<StripeTransfer>.MapFromJson(jsonData);
+        // Add logic as needed, resolving services from scope
 
         return ServiceResult.AsSuccess();
     }
@@ -299,9 +294,10 @@ partial class WebhookService
         return ServiceResult.AsSuccess();
     }
 
-    private ServiceResult ProcessInvoiceUpcoming(Stripe.Event stripeEvent)
+    private static ServiceResult ProcessInvoiceUpcoming(Stripe.Event stripeEvent, IServiceScope scope)
     {
         string jsonData = JsonConvert.SerializeObject(stripeEvent.Data.Object);
+        // Add logic as needed, resolving services from scope
 
         return ServiceResult.AsSuccess();
     }
@@ -400,11 +396,13 @@ partial class WebhookService
         return ServiceResult.AsSuccess();
     }
 
-    private ServiceResult ProcessSubscriptionDeleted(Stripe.Event stripeEvent)
+    private static ServiceResult ProcessSubscriptionDeleted(Stripe.Event stripeEvent, IServiceScope scope)
     {
+        var stripeService = GetStripeService(scope);
+
         var model = stripeEvent.Data.Object as Subscription;
 
-        var customerRequest = _stripe.Customer_Get(model.CustomerId);
+        var customerRequest = stripeService.Customer_Get(model.CustomerId);
         if (!customerRequest.Success) return ServiceResult.CopyFrom(customerRequest);
         var customer = customerRequest.Result;
 
@@ -413,6 +411,15 @@ partial class WebhookService
         //Project code goes here
 
         return ServiceResult.AsSuccess();
+    }
+
+    /// <summary>A BECS mandate went inactive: flag its payment method so it isn't debited again (see StripeService.PaymentMethod_SetDoNotRetry)</summary>
+    private static async Task<ServiceResult> ProcessMandateUpdated(Stripe.Event stripeEvent, IServiceScope scope)
+    {
+        var stripeService = GetStripeService(scope);
+        var mandate = stripeEvent.Data.Object as Stripe.Mandate;
+
+        return await stripeService.PaymentMethod_MandateUpdated(mandate);
     }
 
     private ServiceResult ProcessCustomerDeleted(Stripe.Event stripeEvent)

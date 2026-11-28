@@ -64,12 +64,15 @@ namespace ChilliCoreTemplate.Service
             }
         }
 
-        public ServiceResult<Refund> Charge_Refund(string chargeId, long? amountInCents = null)
+        /// <param name="metaData">Extra metadata for the refund; the SYSTEM key is added if missing</param>
+        public ServiceResult<Refund> Charge_Refund(string chargeId, long? amountInCents = null, Dictionary<string, string> metaData = null)
         {
+            metaData ??= [];
+            metaData.TryAdd(StripeService.SYSTEM, _config.BaseUrl);
             try
             {
                 var service = new RefundService(_client);
-                var response = service.Create(new RefundCreateOptions { Charge = chargeId, Amount = amountInCents, Metadata = new() { { StripeService.SYSTEM, _config.BaseUrl } } });
+                var response = service.Create(new RefundCreateOptions { Charge = chargeId, Amount = amountInCents, Metadata = metaData });
                 return ServiceResult<Refund>.AsSuccess(response);
             }
             catch (Exception ex)
@@ -82,6 +85,23 @@ namespace ChilliCoreTemplate.Service
             }
         }
 
+        public ServiceResult<Refund> Refund_Update(string refundId, Dictionary<string, string> metaData)
+        {
+            try
+            {
+                var service = new RefundService(_client);
+                var response = service.Update(refundId, new RefundUpdateOptions { Metadata = metaData });
+                return ServiceResult<Refund>.AsSuccess(response);
+            }
+            catch (Exception ex)
+            {
+                if (!(ex is StripeException))
+                {
+                    ex.LogException();
+                }
+                return ServiceResult<Refund>.AsError(ex.Message);
+            }
+        }
 
     }
 }

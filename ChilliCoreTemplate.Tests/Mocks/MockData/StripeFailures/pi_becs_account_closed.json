@@ -1,0 +1,88 @@
+{
+  "id": "pi_test_becs_account_closed",
+  "object": "payment_intent",
+  "amount": 38575,
+  "created": 1791765826,
+  "currency": "aud",
+  "customer": "cus_test_client",
+  "livemode": true,
+  "metadata": {
+    "System": "https://www.example.com",
+    "TransactionId": "3003"
+  },
+  "last_payment_error": {
+    "code": "account_closed",
+    "decline_code": "generic_decline",
+    "doc_url": "https://stripe.com/docs/error-codes/account-closed",
+    "failure_code": "account_closed",
+    "message": "The customer's bank account has been closed.",
+    "network_decline_code": "3",
+    "payment_method": {
+      "id": "pm_test_becs_account_closed",
+      "object": "payment_method",
+      "billing_details": {
+        "email": "customer@example.com",
+        "name": "Test Customer"
+      },
+      "au_becs_debit": {
+        "fingerprint": "fp_test_becs_account_closed",
+        "bsb_number": "000000",
+        "last4": "0000"
+      },
+      "customer": "cus_test_client",
+      "livemode": true,
+      "type": "au_becs_debit"
+    },
+    "payment_method_type": "au_becs_debit",
+    "type": "card_error"
+  },
+  "latest_charge": {
+    "id": "py_test_becs_account_closed",
+    "object": "charge",
+    "amount": 38575,
+    "amount_captured": 38575,
+    "billing_details": {
+      "email": "customer@example.com",
+      "name": "Test Customer"
+    },
+    "created": 1791765827,
+    "currency": "aud",
+    "customer": "cus_test_client",
+    "failure_code": "account_closed",
+    "failure_message": "The customer's bank account has been closed.",
+    "livemode": true,
+    "metadata": {
+      "System": "https://www.example.com",
+      "TransactionId": "3003"
+    },
+    "outcome": {
+      "advice_code": null,
+      "network_advice_code": null,
+      "network_decline_code": "3",
+      "network_status": "declined_by_network",
+      "reason": "generic_decline",
+      "risk_level": "normal",
+      "seller_message": "The bank did not return any further details with this decline.",
+      "type": "issuer_declined"
+    },
+    "paid": false,
+    "payment_intent": "pi_test_becs_account_closed",
+    "payment_method": "pm_test_becs_account_closed",
+    "payment_method_details": {
+      "au_becs_debit": {
+        "bsb_number": "000000",
+        "expected_debit_date": "2026-10-12",
+        "fingerprint": "fp_test_becs_account_closed",
+        "last4": "0000",
+        "mandate": "mandate_test_becs_account_closed"
+      },
+      "type": "au_becs_debit"
+    },
+    "status": "failed"
+  },
+  "payment_method_types": [
+    "au_becs_debit"
+  ],
+  "setup_future_usage": null,
+  "status": "requires_payment_method"
+}

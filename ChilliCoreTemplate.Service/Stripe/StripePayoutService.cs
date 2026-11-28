@@ -11,7 +11,7 @@ namespace ChilliCoreTemplate.Service;
 
 public partial class StripeService
 {
-    public async Task<ServiceResult<Payout>> Payout_CreateAsync(string accountId, decimal amount, Action<PayoutCreateOptions> custom = null)
+    public virtual async Task<ServiceResult<Payout>> Payout_CreateAsync(string accountId, decimal amount, Action<PayoutCreateOptions> custom = null)
     {
         try
         {
@@ -35,13 +35,17 @@ public partial class StripeService
         }
     }
 
-    public async Task<ServiceResult<List<Payout>>> Payout_ListAsync(string status = "paid")
+    /// <summary>
+    /// Lists payouts on the platform account, or on a connected account when accountId is supplied.
+    /// A null status returns payouts of every status.
+    /// </summary>
+    public async Task<ServiceResult<List<Payout>>> Payout_ListAsync(string status = "paid", string accountId = null)
     {
         try
         {
             var payouts = new List<Payout>();
             var service = new PayoutService(_client);
-            await foreach (var payout in service.ListAutoPagingAsync(new PayoutListOptions { Limit = 100, Status = status }))
+            await foreach (var payout in service.ListAutoPagingAsync(new PayoutListOptions { Limit = 100, Status = status }, CreateRequestOptions(accountId)))
             {
                 payouts.Add(payout);
             }
