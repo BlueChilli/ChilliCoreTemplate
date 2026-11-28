@@ -4,6 +4,7 @@ using ChilliSource.Cloud.Web.MVC;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Memory;
@@ -13,6 +14,7 @@ using SixLabors.ImageSharp.Web.DependencyInjection;
 using SixLabors.ImageSharp.Web.Middleware;
 using SixLabors.ImageSharp.Web.Processors;
 using SixLabors.ImageSharp.Web.Providers;
+using System;
 using System.Threading.Tasks;
 
 namespace ChilliCoreTemplate.Web
@@ -65,7 +67,26 @@ namespace ChilliCoreTemplate.Web
             if (width > 2000) c.Commands.Remove(ResizeWebProcessor.Width);
             if (height > 2000) c.Commands.Remove(ResizeWebProcessor.Height);
 
+            RemoveIfUnparseable<Color>(c, ResizeWebProcessor.Color);
+            RemoveIfUnparseable<Color>(c, BackgroundColorWebProcessor.Color);
+
             return Task.CompletedTask;
+        }
+
+        // Mail clients and link scanners mangle resize URLs, so drop a value the processor would throw on rather than fail the whole image request.
+        private static void RemoveIfUnparseable<T>(ImageCommandContext c, string command)
+        {
+            var value = c.Commands.GetValueOrDefault(command);
+            if (value == null) return;
+
+            try
+            {
+                c.Parser.ParseValue<T>(value, c.Culture);
+            }
+            catch (Exception ex) when (ex is ArgumentException or FormatException)
+            {
+                c.Commands.Remove(command);
+            }
         }
 
         private static void MutateCommand(ImageCommandContext commandContext, string commandA, string commandB)

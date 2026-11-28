@@ -71,7 +71,8 @@ namespace ChilliCoreTemplate.Web
         Primary,
         Secondary,
         Danger,
-        Warning
+        Warning,
+        Success
     }
 
     public enum ButtonSize
@@ -104,7 +105,9 @@ namespace ChilliCoreTemplate.Web
         [Data("Icon", "person-bounding-box")]
         Impersonate,
         [Data("Icon", "arrow-repeat")]
-        Repeat
+        Repeat,
+        [Data("Icon", "three-dots")]
+        Menu
     }
 
     public enum IconPlacement

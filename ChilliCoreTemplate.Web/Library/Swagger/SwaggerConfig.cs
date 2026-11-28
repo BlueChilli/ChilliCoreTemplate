@@ -33,8 +33,15 @@ namespace ChilliCoreTemplate.Web
                     var baseDirectory = GetAssemblyDirectory(webAssembly);
                     var modelAssembly = typeof(AccountCommon).Assembly;
 
-                    c.IncludeXmlComments(Path.Combine(baseDirectory, $"{baseDirectory}/{webAssembly.GetName().Name}.xml"));
-                    c.IncludeXmlComments(Path.Combine(baseDirectory, $"{baseDirectory}/{modelAssembly.GetName().Name}.xml"));
+                    //A missing xml doc file throws on every unmatched request (SwaggerMiddleware resolves the provider per request)
+                    foreach (var assembly in new[] { webAssembly, modelAssembly })
+                    {
+                        var xmlPath = Path.Combine(baseDirectory, $"{assembly.GetName().Name}.xml");
+                        if (File.Exists(xmlPath))
+                        {
+                            c.IncludeXmlComments(xmlPath);
+                        }
+                    }
 
                     c.AddSecurityDefinition("apiKeyHeader", new OpenApiSecurityScheme { Name = "ApiKey", In = ParameterLocation.Header, Type = SecuritySchemeType.ApiKey, Description = "Pubically known key defined per environment" });
                     c.AddSecurityDefinition("userKeyHeader", new OpenApiSecurityScheme { Name = "UserKey", In = ParameterLocation.Header, Type = SecuritySchemeType.ApiKey, Description = "User session key for cookieless authentication (private)" });

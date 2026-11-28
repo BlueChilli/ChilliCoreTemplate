@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ChilliCoreTemplate.Models\ChilliCoreTemplate.Models.csproj" />
     <ProjectReference Include="..\ChilliCoreTemplate.Service\ChilliCoreTemplate.Service.csproj" />
+    <ProjectReference Include="..\ChilliCoreTemplate.Web\ChilliCoreTemplate.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

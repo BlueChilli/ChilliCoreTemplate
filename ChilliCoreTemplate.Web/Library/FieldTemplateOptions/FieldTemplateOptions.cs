@@ -73,6 +73,10 @@ namespace ChilliCoreTemplate.Web
                     templateModel = templateModel.UseOptions(new RadioFieldTemplateOptions(this));
                 }
             }
+            else if (metadata.AdditionalValues.ContainsKey("RadioItem"))
+            {
+                templateModel = templateModel.UseOptions(new RadioItemFieldTemplateOptions(this));
+            }
             else if (valueBaseType == typeof(Enum))
             {
                 templateModel = templateModel.UseOptions(new SelectFieldTemplateOptions(this));

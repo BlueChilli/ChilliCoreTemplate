@@ -3,17 +3,14 @@
   "name": "ChilliCoreTemplate",
   "private": true,
   "devDependencies": {
-    "del": "^6.1.1",
-    "gulp": "^4.0.2",
+    "gulp": "^5.0.1",
     "gulp-concat": "^2.6.1",
-    "gulp-cssmin": "^0.2.0",
-    "gulp-htmlmin": "^5.0.1",
     "gulp-less": "^5.0.0",
-    "gulp-sass": "^5.1.0",
+    "gulp-sass": "^6.0.1",
     "gulp-terser": "^2.1.0",
-    "merge-stream": "^2.0.0",
-    "sass": "^1.53.0",
-    "strip-json-comments": "^2.0.1"
+    "lightningcss": "^1.33.0",
+    "sass": "^1.108.2",
+    "strip-json-comments": "^3.1.1"
   },
   "dependencies": {
     "@webpixels/css": "1.1.91",

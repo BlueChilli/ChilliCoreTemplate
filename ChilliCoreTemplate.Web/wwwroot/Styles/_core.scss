@@ -226,6 +226,13 @@ span.spinner-border {
     padding: 0.5rem;
 }
 
+//compact dropdown (button-dropdown, tablebutton-dropdown)
+.dropdown-menu-xs {
+    padding: 0;
+    min-width: 6rem;
+    border-radius: 0.25rem;
+}
+
 //Links
 a, .link-default {
     color: $link-color;

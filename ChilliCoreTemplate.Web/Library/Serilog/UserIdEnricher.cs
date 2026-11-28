@@ -36,7 +36,7 @@ namespace ChilliCoreTemplate.Web.Serilog
             if (logEvent == null)
                 throw new ArgumentNullException("logEvent");
 
-            if (logEvent.Level != LogEventLevel.Error) return;
+            if (logEvent.Level < LogEventLevel.Error) return;
 
             int? userId = null;
 

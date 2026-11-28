@@ -36,8 +36,16 @@ namespace ChilliCoreTemplate.Web
 
         protected bool IsAMatch(HttpContext context)
         {
-            return context.Request.Path.StartsWithSegments(_pathPrefix) 
-                    && _options.AllowedExtensions.Any(ext => context.Request.Path.Value.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
+            return context.Request.Path.StartsWithSegments(_pathPrefix)
+                    && (_options.AllowedExtensions.Any(ext => context.Request.Path.Value.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
+                        || IsValidLocalPreSignedUrl(context));
+        }
+
+        //Local storage presigned urls work like S3 ones: any file type when the access key is valid
+        private bool IsValidLocalPreSignedUrl(HttpContext context)
+        {
+            return _remoteStorage is LocalStorageProvider localStorage
+                && localStorage.IsValidPreSignedUrl(GetRelativeFileName(context), context.Request.Query["accesskey"]);
         }
 
         private string GetRelativeFileName(HttpContext context)

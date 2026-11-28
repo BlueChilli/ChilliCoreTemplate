@@ -61,6 +61,9 @@ public class ModalBodyTagHelper : TagHelper
 
 public class ModalFooterTagHelper : TagHelper
 {
+    // Runs before child tag helpers, so a <buttonclose> inside knows to dismiss the modal.
+    public override void Init(TagHelperContext context) => context.Items[ButtonCloseTagHelper.DismissKey] = "modal";
+
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         output.TagName = "div";

@@ -208,8 +208,12 @@ public abstract class ButtonBaseTagHelper : TagHelper
         if (Icon != IconType.None)
         {
             iconStyle = IconPlacement == IconPlacement.None ? "btn-square" : "";
-            output.Attributes.SetAttribute("data-bs-toggle", "tooltip");
-            output.Attributes.SetAttribute("data-bs-original-title", Tooltip ?? Icon.GetDescription());
+            // Only icon-only buttons need a tooltip; a labelled button already says what it does
+            if (IconPlacement == IconPlacement.None)
+            {
+                output.Attributes.SetAttribute("data-bs-toggle", "tooltip");
+                output.Attributes.SetAttribute("data-bs-original-title", Tooltip ?? Icon.GetDescription());
+            }
             var icon = $"<i class=\"bi bi-{Icon.GetData<string>("Icon")}\"></i>";
             if (IconPlacement == IconPlacement.None)
                 output.Content.SetHtmlContent(icon);
@@ -264,7 +268,31 @@ public class ButtonSubmitTagHelper : TagHelper
 
         if (ShowSpinner)
         {
-            output.PostContent.SetHtmlContent("<span class=\"spinner-border spinner-border-sm ms-2\"></span>");
+            //Hidden until the form is submitted (ajaxForm in jquery.bluechilli-mvc.js shows and hides it)
+            output.PostContent.SetHtmlContent("<span class=\"spinner-border spinner-border-sm ms-2 hide\"></span>");
         }
+    }
+}
+
+/// <summary>
+/// Cancel/close button for a &lt;modal-footer&gt; or &lt;off-canvas-footer&gt;: &lt;buttonclose&gt;Cancel&lt;/buttonclose&gt;.
+/// The enclosing footer tells it which component to dismiss; the style is always neutral.
+/// </summary>
+[HtmlTargetElement("buttonclose")]
+public class ButtonCloseTagHelper : TagHelper
+{
+    // Set by ModalFooterTagHelper and OffCanvasFooterTagHelper to the data-bs-dismiss value.
+    internal const string DismissKey = "buttonclose-dismiss";
+
+    public override void Process(TagHelperContext context, TagHelperOutput output)
+    {
+        if (!context.Items.TryGetValue(DismissKey, out var dismiss))
+            throw new InvalidOperationException("<buttonclose> must be inside <modal-footer> or <off-canvas-footer>.");
+
+        output.TagName = "button";
+        output.TagMode = TagMode.StartTagAndEndTag;
+        output.Attributes.SetAttribute("type", "button");
+        output.Attributes.SetAttribute("data-bs-dismiss", dismiss);
+        output.Attributes.AppendAttribute("class", $"btn btn-{ButtonStyle.Neutral.GetDescription().ToLower()} {ButtonSize.Small.GetData<string>("css")}");
     }
 }

@@ -159,7 +159,8 @@ namespace ChilliCoreTemplate.Web
                     options.Cookie.Name = config.ProjectName.Replace(" ", "");
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                    options.Cookie.SameSite = SameSiteMode.None;
+                    //Browsers reject SameSite=None cookies without Secure, so plain http hosts (local dev) need Lax
+                    options.Cookie.SameSite = config.Hosting.HttpsOnly ? SameSiteMode.None : SameSiteMode.Lax;
 
                     options.Events.OnRedirectToLogin = MvcInfrastructureHelper.OnRedirectToLogin;
                     options.Events.OnRedirectToAccessDenied = MvcInfrastructureHelper.OnRedirectToAccessDenied;
@@ -202,6 +203,7 @@ namespace ChilliCoreTemplate.Web
 
                     options.ModelMetadataDetailsProviders.Add(new MetadataAwareProvider());
                     options.Filters.Add(new ApiKeyActionFilter(settings.ApiSettings.ApiKey));
+                    options.Filters.Add(new DataTablesRequestFilter());
 
                     options.EnableEndpointRouting = false;
                 });
@@ -283,6 +285,12 @@ namespace ChilliCoreTemplate.Web
             {
                 //Needed when under ELB
                 app.UseForwardedHeaders();
+            }
+
+            if (!env.IsDevelopment())
+            {
+                //Cheap 204 for scanner requests (Hosting:BannedPaths / Hosting:BannedFileExtensions)
+                app.UseMiddleware<BannedRequestMiddleware>();
             }
 
             app.UseWhen(context => !context.Request.IsApiRequest() && !context.Request.Path.Value.StartsWith("/version_check"), builder =>

@@ -37,11 +37,29 @@ namespace ChilliCoreTemplate.Web
         /// <summary>
         /// Status labels which are rendered after the page title 
         /// </summary>
-        public Dictionary<string, LabelType> Status { get; set; } = [];
+        public List<PageHeaderStatus> Status { get; set; } = [];
+
+        /// <summary>
+        /// Step indicator shown in the header (e.g. a setup wizard). Steps before the active one show as completed.
+        /// </summary>
+        public List<PageHeaderStep> Steps { get; set; } = [];
 
         public List<string> Tabs { get; set; } = new List<string>();
 
+        /// <summary>
+        /// Zero-based index of the active tab
+        /// </summary>
         public int TabActiveId { get; set; }
+
+        /// <summary>
+        /// Buttons shown on the right of the tab bar, per tab (TabButton.TabId is the tab id: index + 1)
+        /// </summary>
+        public List<TabButton> TabButtons { get; set; } = [];
+
+        /// <summary>
+        /// Tab id (index + 1) from which tabs are aligned to the right
+        /// </summary>
+        public int? TabSplitId { get; set; }
 
         public IReadOnlyList<BreadcrumbPathItem> PathItems { get { return _pathItems; } } 
 
@@ -98,11 +116,75 @@ namespace ChilliCoreTemplate.Web
             else _pathItems[index] = item;
         }
 
+        /// <summary>
+        /// Changes the url of the breadcrumb item with this text
+        /// </summary>
+        public void AlterPath(string textMatch, string url)
+        {
+            var index = PathItems.IndexOf(x => x.Text == textMatch);
+            if (index >= 0) _pathItems[index].Url = url;
+        }
+
         public void RemovePath(IUrlHelper urlHelper, IMvcActionDefinition action)
         {
             var index = PathItems.IndexOf(x => x.Url == action.Url(urlHelper));
             if (index >= 0) _pathItems.RemoveAt(index);
         }
+    }
+
+    public class PageHeaderStatus
+    {
+        public PageHeaderStatus(string status, LabelType labelType, IconType? iconType = null)
+        {
+            Status = status;
+            LabelType = labelType;
+            IconType = iconType;
+        }
+
+        /// <summary>
+        /// From an enum value with [Data("LabelType", ...)] and optionally [Data("IconType", ...)]; the text is its description
+        /// </summary>
+        public static PageHeaderStatus Create<T>(T status) where T : struct, Enum
+        {
+            var labelType = status.GetData<LabelType>("LabelType");
+            var iconType = status.GetData<IconType?>("IconType");
+            return new PageHeaderStatus(status.GetDescription(), labelType, iconType);
+        }
+
+        public LabelType LabelType { get; set; }
+        private string Status { get; set; }
+        private IconType? IconType { get; set; }
+
+        public IHtmlContent GetTitle()
+        {
+            var iconClass = IconType?.GetData<string>("Icon");
+            var iconHtml = string.IsNullOrEmpty(iconClass) ? "" : $"<i class=\"bi bi-{iconClass}\"></i> ";
+            return new HtmlString($"{iconHtml}{System.Net.WebUtility.HtmlEncode(Status)}");
+        }
+    }
+
+    public static class PageHeaderStatusExtensions
+    {
+        public static void Add(this List<PageHeaderStatus> list, string status, LabelType labelType)
+        {
+            list.Add(new PageHeaderStatus(status, labelType));
+        }
+    }
+
+    public class TabButton
+    {
+        /// <summary>
+        /// Tab id (index + 1)
+        /// </summary>
+        public int TabId { get; set; }
+
+        public List<IHtmlContent> Buttons { get; set; } = [];
+    }
+
+    public class PageHeaderStep
+    {
+        public string Name { get; set; }
+        public bool Active { get; set; }
     }
 
     public class BreadcrumbPathItem

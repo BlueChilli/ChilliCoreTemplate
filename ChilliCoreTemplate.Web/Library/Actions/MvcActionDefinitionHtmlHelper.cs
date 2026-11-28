@@ -4,7 +4,10 @@ using ChilliSource.Core.Extensions;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
+using System.Text.Encodings.Web;
 
 namespace ChilliCoreTemplate.Web
 {
@@ -28,6 +31,27 @@ namespace ChilliCoreTemplate.Web
             var controllerName = routeDict["controller"] as string;
 
             return htmlHelper.BeginForm(actionName, controllerName, routeDict, method, null, attributes);
+        }
+
+        /// <summary>
+        /// Writes one hidden input per value so a list posts back under the property name.
+        /// </summary>
+        public static IHtmlContent HiddenForList<TModel, TValue>(this IHtmlHelper<TModel> htmlHelper, Expression<Func<TModel, List<TValue>>> expression)
+        {
+            var name = htmlHelper.NameFor(expression);
+            var values = expression.Compile()(htmlHelper.ViewData.Model);
+            if (values == null || values.Count == 0) return HtmlString.Empty;
+
+            var writer = new System.IO.StringWriter();
+            foreach (var value in values)
+            {
+                var tag = new TagBuilder("input");
+                tag.Attributes["type"] = "hidden";
+                tag.Attributes["name"] = name;
+                tag.Attributes["value"] = value?.ToString() ?? string.Empty;
+                tag.WriteTo(writer, HtmlEncoder.Default);
+            }
+            return new HtmlString(writer.ToString());
         }
 
         public static string GetFormId(this IMvcActionDefinition actionResult)

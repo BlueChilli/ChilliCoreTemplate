@@ -16,6 +16,7 @@ namespace ChilliCoreTemplate.Web
         public IHtmlContent PreAddOn { get; set; }
 
         public IHtmlContent PostAddOn { get; set; }
+
         public bool FutureDateEnabled { get; set; } = true;
         public bool PastDateEnabled { get; set; } = true;
 

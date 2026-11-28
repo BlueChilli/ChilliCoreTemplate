@@ -46,5 +46,10 @@ namespace ChilliCoreTemplate.Models
         public string Content { get; set; }
 
         public List<ConditionModel> Conditions { get; set; }
+
+        /// <summary>
+        /// Content rendered after the nested conditions
+        /// </summary>
+        public string PostContent { get; set; }
     }
 }

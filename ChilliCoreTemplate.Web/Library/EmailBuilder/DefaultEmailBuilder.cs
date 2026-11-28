@@ -2,6 +2,7 @@ using ChilliCoreTemplate.Web;
 using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Web.MVC;
 using ChilliSource.Core.Extensions;
+using HtmlAgilityPack;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -222,9 +223,33 @@ namespace ChilliCoreTemplate.Web
             return Button(url, title, buttonStyle);
         }
 
-        public string UrlTrack(ShortGuid emailId, string templateId, string url)
+        public string UrlTrack(ShortGuid emailId, string templateId, string url, int linkId = 0)
         {
-            return Mvc.Root.EmailAccount_EmailRedirect.Url(UrlHelper, routeValues: new { EmailId = emailId, Url = url }, protocol: "https");
+            return Mvc.Root.EmailAccount_EmailRedirect.Url(UrlHelper, routeValues: new { EmailId = emailId, Url = url, LinkId = linkId }, protocol: "https");
+        }
+
+        /// <summary>
+        /// Rewrites every link in the document to go through the click tracking redirect, numbering them from linkId.
+        /// </summary>
+        public void UrlTrack_EmbeddedLinks(HtmlDocument doc, ShortGuid emailId, string templateId, int linkId = 1)
+        {
+            var links = doc.DocumentNode.SelectNodes("//a[@href]");
+            if (links == null || links.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var link in links)
+            {
+                var href = link.GetAttributeValue("href", null);
+                if (string.IsNullOrWhiteSpace(href))
+                {
+                    continue;
+                }
+
+                link.SetAttributeValue("href", UrlTrack(emailId, templateId, href, linkId));
+                linkId++;
+            }
         }
 
         public IHtmlContent ImageRow(string imageUrl, string url, string alt = null)

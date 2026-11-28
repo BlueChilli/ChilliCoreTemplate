@@ -3,6 +3,7 @@ using ChilliSource.Core.Extensions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
@@ -10,10 +11,47 @@ using System.Threading.Tasks;
 
 namespace ChilliCoreTemplate.Models.EmailAccount
 {
+    /// <summary>
+    /// Minimum severity shown in the error list. The table can also hold Information and Warning events from the
+    /// application's own code (see SerilogConfiguration.IsPersistedEvent), so the list defaults to <see cref="Errors"/>.
+    /// </summary>
+    public enum ErrorLogLevel
+    {
+        [Description("Errors only")]
+        Errors = 0,
+
+        [Description("Warnings and above")]
+        Warnings = 1,
+
+        [Description("All levels")]
+        All = 2
+    }
+
+    public static class ErrorLogLevels
+    {
+        /// <summary>The Serilog level names that count as a genuine error. Alerts and digests are limited to these.</summary>
+        public static readonly string[] Errors = { "Error", "Fatal" };
+
+        public static readonly string[] Warnings = { "Warning", "Error", "Fatal" };
+
+        /// <summary>The level names to filter on, or null for no filter.</summary>
+        public static string[] For(ErrorLogLevel level)
+        {
+            return level switch
+            {
+                ErrorLogLevel.Errors => Errors,
+                ErrorLogLevel.Warnings => Warnings,
+                _ => null
+            };
+        }
+    }
+
     public class ErrorListModel
     {
         public DateTime? DateFrom { get; set; } = DateTime.UtcNow.ToTimezone().AddDays(-7);
         public DateTime? DateTo { get; set; } = DateTime.UtcNow.ToTimezone();
+
+        public ErrorLogLevel Level { get; set; } = ErrorLogLevel.Errors;
 
         [Placeholder("Search"), MaxLength(100)]
         public string Search { get; set; }
@@ -27,6 +65,8 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         public DateTime Date { get; set; }
 
         public string DateDisplay { get { return Date.ToTimezone().ToIsoDateTime(); } }
+
+        public string Level { get; set; }
 
         public int? UserId { get; set; }
 

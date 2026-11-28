@@ -5,6 +5,7 @@
     <filter>
         <filter-left>
             @await Html.FieldDateRangeForAsync(m => m.DateFrom, m => m.DateTo, x => x == null ? null : x.Value.ToTimezone().ToIsoDate())
+            @await Html.FieldTemplateInnerForAsync(m => m.Level)
         </filter-left>
         <filter-right>
             @await Html.FieldTemplateInnerForAsync(m => m.Search, fieldOptions: new InputFieldTemplateOptions { PreAddOn = FieldTemplateOptions.IconAddOn(IconType.Search) })
@@ -16,6 +17,7 @@
                 <thead class="table-light">
                     <tr>
                         <th data-priority="1">Date</th>
+                        <th data-priority="5">Level</th>
                         <th data-priority="4">User</th>
                         <th data-priority="3">Message</th>
                         <th data-priority="2">Actions</th>
@@ -45,6 +47,10 @@
                 table.draw();
             });
 
+            $('#Level').on('change', function () {
+                table.draw();
+            });
+
             var table = $('.js-table').DataTable({
                 "processing": true,
                 "serverSide": true,
@@ -55,10 +61,15 @@
                         d.dateFrom = $('#DateFrom').val();
                         d.dateTo = $('#DateTo').val();
                         d.search = $('#Search').val();
+                        d.level = $('#Level').val();
                     }
                 },
                 "columns": [
                     { "data": "dateDisplay" },
+                    {
+                        "data": "level",
+                        "orderable": false
+                    },
                     {
                         "data": null,
                         "orderable": false,

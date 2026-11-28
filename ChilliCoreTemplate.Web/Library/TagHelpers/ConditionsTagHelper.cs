@@ -66,6 +66,7 @@ namespace ChilliCoreTemplate.Web.TagHelpers
                 sb.AppendLine($"<ol class=\"nested-counter-list{(level > 0 ? "-level" + level : "")}\">");
                 foreach (var subcondition in condition.Conditions) ProcessCondition(sb, subcondition, level + 1);
                 sb.AppendLine("</ol>");
+                if (condition.PostContent != null) sb.AppendLine($"{condition.PostContent}");
                 if (condition.Content != null) sb.AppendLine("</li>");
             }
             else

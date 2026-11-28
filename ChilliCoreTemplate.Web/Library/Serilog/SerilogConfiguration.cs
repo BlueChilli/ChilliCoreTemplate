@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Serilog;
+using Serilog.Core;
 using Serilog.Events;
 using Serilog.Exceptions;
 using Serilog.Exceptions.Core;
@@ -51,14 +52,35 @@ namespace ChilliCoreTemplate.Web.Serilog
             options.Store.Add(StandardColumn.LogEvent);
             options.TimeStamp.ConvertToUtc = true;
             loggerConfig
-                .WriteTo.MSSqlServer(
-                    config.GetConnectionString("DefaultConnection"),
-                    sinkOptions: new SinkOptions { TableName = "ErrorLogs" },
-                    restrictedToMinimumLevel: LogEventLevel.Error,
-                    columnOptions: options
+                .WriteTo.Logger(sub => sub
+                    .Filter.ByIncludingOnly(IsPersistedEvent)
+                    .WriteTo.MSSqlServer(
+                        config.GetConnectionString("DefaultConnection"),
+                        sinkOptions: new SinkOptions { TableName = "ErrorLogs" },
+                        restrictedToMinimumLevel: LogEventLevel.Information,
+                        columnOptions: options
+                    )
                 );
 
             return loggerConfig;
+        }
+
+        /// <summary>The prefix every SourceContext written by this solution shares.</summary>
+        private const string ApplicationSourceContext = "ChilliCoreTemplate";
+
+        /// <summary>
+        /// Decides what reaches the ErrorLogs table. Errors always go in, whoever raised them. Below Error only the
+        /// application's own events are kept, so a lower MinimumLevel does not fill the table with framework chatter:
+        /// libraries log through ILogger&lt;T&gt; and carry a SourceContext, while direct Serilog Log.* calls carry none.
+        /// </summary>
+        public static bool IsPersistedEvent(LogEvent logEvent)
+        {
+            if (logEvent.Level >= LogEventLevel.Error) return true;
+
+            if (!logEvent.Properties.TryGetValue(Constants.SourceContextPropertyName, out var sourceContext)) return true;
+
+            return sourceContext is ScalarValue { Value: string source }
+                && source.StartsWith(ApplicationSourceContext, StringComparison.Ordinal);
         }
 
         private static void EnsureDirectory(string logFilePath)

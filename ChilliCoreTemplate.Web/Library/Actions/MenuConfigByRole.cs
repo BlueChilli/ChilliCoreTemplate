@@ -102,13 +102,16 @@ namespace ChilliCoreTemplate.Web
         {
             var menus = GetRootMenus(httpContext);
             var active = FindActive(menus);
+            if (active != null) return active;
 
-            return active ?? GetElements(_default, null, httpContext).FirstOrDefault();
+            var defaultMenus = GetElements(_default, null, httpContext);
+
+            return FindActive(defaultMenus) ?? defaultMenus.FirstOrDefault();
         }
 
         private static MenuElement FindActive(IReadOnlyList<MenuElement> elements)
         {
-            if (elements.Count == 0)
+            if (elements == null || elements.Count == 0)
                 return null;
 
             foreach (var element in elements)
@@ -390,6 +393,9 @@ namespace ChilliCoreTemplate.Web
 
         public IEnumerable<MenuElement> RootMenus { get; set; }
 
-        public string View = "_LeftMenu";
+        /// <summary>
+        /// Partial view used to render each root menu of the group
+        /// </summary>
+        public string View { get; set; } = "_LeftMenu";
     }
 }

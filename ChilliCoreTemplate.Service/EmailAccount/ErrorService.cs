@@ -19,12 +19,13 @@ namespace ChilliCoreTemplate.Service.EmailAccount
     public partial class AccountService
     {
 
-        public PagedList<ErrorLogSummaryModel> Error_Search(IDataTablesRequest model, DateTime dateFrom, DateTime dateTo, string search)
+        public PagedList<ErrorLogSummaryModel> Error_Search(IDataTablesRequest model, DateTime dateFrom, DateTime dateTo, string search, ErrorLogLevel level = ErrorLogLevel.Errors)
         {
             dateFrom = dateFrom.FromUserTimezone();
             dateTo = dateTo.FromUserTimezone().Add(new TimeSpan(23, 59, 59));
 
-            var query = Context.ErrorLogs
+            var scope = Context.ErrorLogs;
+            var query = Error_AtLevel(level)
             .Where(e => (e.TimeStamp > dateFrom && e.TimeStamp < dateTo));
 
             if (!String.IsNullOrEmpty(search))
@@ -35,12 +36,15 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             return query
                 .OrderByDescending(e => e.TimeStamp)
                 .Materialize<ErrorLog, ErrorLogSummaryModel>()
-                .ToPagedList(model.Start / model.Length + 1, model.Length);
+                .ToPagedList(model.Start / model.Length + 1, model.Length)
+                .WithScope(scope, query);
         }
 
-        public int Error_Count()
+        private IQueryable<ErrorLog> Error_AtLevel(ErrorLogLevel level)
         {
-            return Context.ErrorLogs.Count();
+            var levels = ErrorLogLevels.For(level);
+
+            return levels == null ? Context.ErrorLogs : Context.ErrorLogs.Where(e => levels.Contains(e.Level));
         }
 
         public ServiceResult<ErrorLogExpandedModel> Error_Get(int id)
@@ -104,6 +108,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
             var errors = await Context.ErrorLogs
                 .AsNoTracking()
+                .Where(e => ErrorLogLevels.Errors.Contains(e.Level))
                 .Where(e => e.TimeStamp > tenMinutesAgo && e.TimeStamp < DateTime.UtcNow)
                 .Take(100)
                 .Materialize<ErrorLog, ErrorLogSummaryModel>()
@@ -132,6 +137,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 previousDate = sydneyTime.PreviousDayOfWeek(previousDay).AddHours(sydneyTime.Hour).FromUserTimezone();
                 var dailyErrors = await Context.ErrorLogs
                    .AsNoTracking()
+                   .Where(e => ErrorLogLevels.Errors.Contains(e.Level))
                    .Where(e => e.TimeStamp > previousDate)
                    .Select(e => e.ExceptionMessage == null ? e.Message.Substring(0, 200) : e.ExceptionMessage.Substring(0, 200))
                    .Distinct()

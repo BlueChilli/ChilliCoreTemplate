@@ -430,13 +430,8 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
             return View("ErrorList", new ErrorListModel());
         }
 
-        public IActionResult ErrorQuery(IDataTablesRequest model, DateTime dateFrom, DateTime dateTo, string search)
-        {
-            var data = _accountService.Error_Search(model, dateFrom, dateTo, search);
-            var count = _accountService.Error_Count();
-
-            return model.GetActionResult(count, data.TotalCount, data);
-        }
+        public IActionResult ErrorQuery(IDataTablesRequest model, DateTime dateFrom, DateTime dateTo, string search, ErrorLogLevel level)
+            => model.GetActionResult(_accountService.Error_Search(model, dateFrom, dateTo, search, level));
 
         public ActionResult ErrorDetail(int id)
         {

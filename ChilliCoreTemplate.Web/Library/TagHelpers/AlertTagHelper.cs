@@ -12,6 +12,11 @@ public class AlertTagHelper : TagHelper
 {
     public LabelType Type { get; set; }
 
+    /// <summary>
+    /// Optional icon shown to the left of the content
+    /// </summary>
+    public IconType? Icon { get; set; }
+
     public bool IsDismissible { get; set; }
 
     public bool AutoDismiss { get; set; }
@@ -26,6 +31,12 @@ public class AlertTagHelper : TagHelper
         var dismissisble = IsDismissible ? $" alert-dismissible fade show {(AutoDismiss ? "js-page-message" : "")}" : "";
         output.Attributes.AppendAttribute("class", $"alert alert-{Type.GetDescription()}{dismissisble} ");
         if (IsDismissible) output.PreContent.AppendHtml("<button aria-hidden=\"true\" data-bs-dismiss=\"alert\" class=\"btn-close\" type=\"button\"></button>");
+
+        if (Icon.HasValue)
+        {
+            output.PreContent.AppendHtml($"<div class=\"d-flex align-items-start\"><div class=\"me-3 text-xl\"><i class=\"bi bi-{Icon.GetData<string>("Icon")}\"></i></div><div>");
+            output.PostContent.AppendHtml("</div></div>");
+        }
 
         if (AutoDismiss)
         {

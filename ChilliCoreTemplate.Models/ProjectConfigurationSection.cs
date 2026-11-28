@@ -626,12 +626,12 @@ namespace ChilliCoreTemplate.Models
         public bool Hsts => _section.GetValue<bool>("Hsts");
 
         /// <summary>
-        /// File extensions (e.g. ".php") whose requests are rejected, to block vulnerability scanners.
+        /// Requests ending with one of these extensions get an empty 204 (bot probes). Not applied in Development.
         /// </summary>
         public List<string> BannedFileExtensions => _section.GetSection("BannedFileExtensions").Get<List<string>>() ?? [];
 
         /// <summary>
-        /// Request paths (e.g. "/wp-admin") that are rejected, to block vulnerability scanners.
+        /// Requests starting with one of these paths get an empty 204 (bot probes). Not applied in Development.
         /// </summary>
         public List<string> BannedPaths => _section.GetSection("BannedPaths").Get<List<string>>() ?? [];
     }

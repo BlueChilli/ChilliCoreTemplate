@@ -473,7 +473,9 @@ namespace ChilliCoreTemplate.Web.Controllers
             return new FileContentResult(Convert.FromBase64String(clearGif1X1), "image/gif");
         }
 
-        public virtual ActionResult EmailRedirect(ShortGuid? emailId, string url = null)
+        // linkId: which link in the email was clicked (0 for the main call to action), set by DefaultEmailBuilder.UrlTrack.
+        // Clicks are counted per email; storing them per link needs an EmailLink table.
+        public virtual ActionResult EmailRedirect(ShortGuid? emailId, string url = null, int linkId = 0)
         {
             if (emailId == null || url == null)
             {
@@ -488,12 +490,21 @@ namespace ChilliCoreTemplate.Web.Controllers
             return new RedirectResult(_settings.PublicUrl);
         }
 
+        // Links in email previews come here instead of EmailRedirect, so a click isn't tracked.
         public virtual ActionResult EmailRedirectDummy(ShortGuid? emailId, string url = null)
         {
             if (emailId == null || url == null)
             {
                 return new RedirectResult(_settings.PublicUrl);
             }
+
+            // Don't log out a signed-in user (e.g. an admin) previewing a login link.
+            var loginUri = new Uri(Mvc.Root.EmailAccount_Login.Url(Url, protocol: Request.Scheme));
+            if (User.Identity.IsAuthenticated && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.AbsolutePath == loginUri.AbsolutePath)
+            {
+                return View("EmailRedirectDummy", url);
+            }
+
             return new RedirectResult(url);
         }
 
@@ -509,23 +520,25 @@ namespace ChilliCoreTemplate.Web.Controllers
             return Ok();
         }
 
-        //public ActionResult EmailUnsubscribe(ShortGuid id)
-        //{
-        //    return this.ServiceCall(() => _accountService.Email_GetForUnsubscribe(id)).Call();
-        //}
+        public ActionResult EmailUnsubscribe(ShortGuid id)
+        {
+            return this.ServiceCall(() => _accountService.Email_GetForUnsubscribe(id))
+                .Always((m) => View("EmailUnsubscribe", m))
+                .Call();
+        }
 
-        //[HttpPost]
-        //public ActionResult EmailUnsubscribe(EmailUnsubscribeModel email)
-        //{
-        //    return this.ServiceCall(() => _accountService.Email_Unsubscribe(email))
-        //        .OnSuccess(m =>
-        //        {
-        //            TempData[PageMessage.Key()] = PageMessage.Success("You have been successfully unsubscribed from this email.";
-        //            return View(email);
-        //        })
-        //        .OnFailure(() => { return View(email); })
-        //        .Call();
-        //}
+        [HttpPost]
+        public ActionResult EmailUnsubscribe(EmailUnsubscribeModel email)
+        {
+            return this.ServiceCall(() => _accountService.Email_Unsubscribe(email))
+                .OnSuccess(m =>
+                {
+                    TempData[PageMessage.Key()] = PageMessage.Success("You have been successfully unsubscribed.");
+                    return View(email);
+                })
+                .OnFailure(() => { return View(email); })
+                .Call();
+        }
 
     }
 }

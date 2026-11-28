@@ -31,6 +31,11 @@ namespace ChilliCoreTemplate.Web
         public string Title { get; set; }   //Optional. Outputs default modal header with title if present otherwise no modal header is generated.
 
         /// <summary>
+        /// Optional description. Displayed under the title in smaller size
+        /// </summary>
+        public string Description { get; set; }
+
+        /// <summary>
         /// Change the size of the modal from default to either modal-lg or modal-sm
         /// </summary>
         public ModalSize Size { get; set; }
@@ -45,7 +50,9 @@ namespace ChilliCoreTemplate.Web
         [Data("Css", "lg")]
         Large,
         [Data("Css", "xl")]
-        ExtraLarge
+        ExtraLarge,
+        [Data("Css", "xxl")]
+        ExtraExtraLarge
     }
 
     public class OffCanvasViewModel

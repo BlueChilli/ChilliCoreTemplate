@@ -92,6 +92,9 @@ namespace ChilliCoreTemplate.Web
 
         public static string ModelOpenCommand(this IUrlHelper urlHelper, IMvcActionDefinition actionResult, MenuUrlValues urlValues = null, string data = "null", string type = "modal")
         {
+            // A modal/offcanvas id is either explicit or supplied dynamically in `data` - never inherited from the current request.
+            if (!actionResult.GetRouteValueDictionary().ContainsKey("id")) actionResult = actionResult.AddRouteValues(new { id = "" });
+
             var url = GetUrl(urlHelper, actionResult, urlValues);
             var id = actionResult.GetModalId();
             return $"$('#{id}_content').ajaxLoad({{url: '{url}', data: {data}}}).done(function() {{ $('#{id}').{type}('show'); }});";

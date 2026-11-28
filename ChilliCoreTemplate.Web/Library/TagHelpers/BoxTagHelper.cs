@@ -31,7 +31,7 @@ namespace ChilliCoreTemplate.Web.TagHelpers
 
             output.Attributes.AppendAttribute("class", "card-header border-bottom d-flex align-items-center");
 
-            var help = String.IsNullOrEmpty(Description) ? "" : $"<p class=\"text-sm text-muted\">{Description}</p>";
+            var help = String.IsNullOrEmpty(Description) ? "" : $"<div class=\"text-sm text-muted\">{Description}</div>";
             if (String.IsNullOrEmpty(Title))
             {
                 output.PreContent.SetHtmlContent("<h5 class=\"me-auto\">");
@@ -39,7 +39,7 @@ namespace ChilliCoreTemplate.Web.TagHelpers
             }
             else
             {
-                output.PreContent.SetHtmlContent($"<h5>{Title} {help}</h5>");
+                output.PreContent.SetHtmlContent($"<h5 class=\"me-auto\">{Title} {help}</h5>");
             }
         }
     }

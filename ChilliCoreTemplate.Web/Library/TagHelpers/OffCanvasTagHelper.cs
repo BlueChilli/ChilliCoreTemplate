@@ -58,6 +58,9 @@ public class OffCanvasBodyTagHelper : TagHelper
 
 public class OffCanvasFooterTagHelper : TagHelper
 {
+    // Runs before child tag helpers, so a <buttonclose> inside knows to dismiss the offcanvas.
+    public override void Init(TagHelperContext context) => context.Items[ButtonCloseTagHelper.DismissKey] = "offcanvas";
+
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         output.TagName = "div";

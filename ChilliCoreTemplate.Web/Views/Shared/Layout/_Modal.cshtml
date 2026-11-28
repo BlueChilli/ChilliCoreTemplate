@@ -9,7 +9,10 @@
             @if (!String.IsNullOrEmpty(Model.Title))
             {
                 <div class="modal-header">
-                    <h5 class="modal-title">@Model.Title</h5>
+                    <div>
+                        <h5 class="modal-title">@Model.Title</h5>
+                        <div condition="!String.IsNullOrEmpty(Model.Description)" class="text-sm text-muted mt-1">@Model.Description</div>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
             }

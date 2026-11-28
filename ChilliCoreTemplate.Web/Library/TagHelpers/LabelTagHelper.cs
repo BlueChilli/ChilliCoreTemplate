@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace ChilliCoreTemplate.Web.TagHelpers;
 
+[HtmlTargetElement("label", Attributes = "type")]
 public class LabelTagHelper : TagHelper
 {
     public LabelType Type { get; set; }

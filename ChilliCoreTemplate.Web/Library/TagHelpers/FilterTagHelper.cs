@@ -16,7 +16,7 @@ public class FilterTagHelper : TagHelper
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         output.TagName = "div";
-        output.Attributes.SetAttribute("class", $"filter-tag d-flex flex-wrap gap-3");
+        output.Attributes.AppendAttribute("class", $"filter-tag d-flex flex-wrap gap-3");
     }
 }
 

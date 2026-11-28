@@ -22,12 +22,12 @@
     <div class="container-fluid">
         <div class="border-bottom pt-6">
             <div class="row align-items-center">
-                <div class="col-sm col-12">
+                <div class="col-sm col-xl@(Model.Steps.Count > 0 ? "-auto" : "") col-12">
                     <h1>
                         @heading
                         @foreach (var status in Model.Status)
                         {
-                            <label type="@status.Value" class="text-sm align-middle">@status.Key</label>
+                            <label type="@status.LabelType" class="text-sm align-middle">@status.GetTitle()</label>
                         }
                     </h1>
                     <ol class="breadcrumb noprint" style="background-color: inherit;">
@@ -55,6 +55,20 @@
                         }
                     </ol>
                 </div>
+                <div class="col-lg col-12 d-none d-xl-block" condition="Model.Steps.Count > 0">
+                    <div class="d-flex justify-content-center align-items-start gap-6 flex-wrap">
+                        @for (var i = 0; i < Model.Steps.Count; i++)
+                        {
+                            var step = Model.Steps[i];
+                            var next = i + 1;
+                            var completed = Model.Steps.Skip(next).Any(x => x.Active);
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="avatar avatar-sm rounded-circle bg-@(completed || step.Active ? "success" : "light") @(completed ? "bg-opacity-50" : "") @(step.Active || completed ? "text-white" : "")">@next</div>
+                                <div class="mt-2 text-sm">@step.Name</div>
+                            </div>
+                        }
+                    </div>
+                </div>
                 <div class="col-sm-auto col-12 mt-4 mt-sm-0">
                     <div class="hstack gap-2 justify-content-sm-end">
                         @FieldTemplateModel.InnerTemplateMarker
@@ -70,13 +84,42 @@
             }
             @if(Model.Tabs.Any())
             {
-                <tabs>
+                <tabs class="@(Model.Steps.Count > 0 ? "mt-2" : "")">
                 @foreach(var tab in Model.Tabs.Where(x => !String.IsNullOrEmpty(x)))
                 {
                     var i = Model.Tabs.IndexOf(tab);
-                    <tab id="@(i + 1)" is-active="i == Model.TabActiveId">@tab</tab>
+                    <tab id="@(i + 1)" is-active="i == Model.TabActiveId" is-split="i + 1 == Model.TabSplitId">@tab</tab>
+                }
+                @if (Model.TabButtons.Count > 0)
+                {
+                    <li class="ms-auto">
+                        @foreach (var tab in Model.TabButtons)
+                        {
+                            <span class="js-tab-button js-tab-button-@tab.TabId @(tab.TabId != Model.TabActiveId + 1 ? "hide" : "")">
+                                @foreach (var button in tab.Buttons)
+                                {
+                                    @button
+                                }
+                            </span>
+                        }
+                    </li>
                 }
                 </tabs>
+                @if (Model.TabButtons.Count > 0)
+                {
+                    @Html.RegisterCustomScripts(
+                    @<script>
+                        $(function () {
+                            //Show the buttons of the tab just shown
+                            $('header [data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+                                var id = ($(e.target).attr('data-bs-target') || '').replace('#tab-', '');
+                                $('header .js-tab-button').addClass('hide');
+                                $('header .js-tab-button-' + id).removeClass('hide');
+                            });
+                        });
+                    </script>
+                    )
+                }
             }
             else
             {

@@ -44,10 +44,16 @@ namespace ChilliCoreTemplate.Web.TagHelpers
         public int Id { get; set; }
         public bool IsActive { get; set; }
 
+        /// <summary>
+        /// Pushes this tab and the ones after it to the right
+        /// </summary>
+        public bool IsSplit { get; set; }
+
         public override void Process(TagHelperContext context, TagHelperOutput output)
         {
             output.TagName = "li";
             output.AddClass("nav-item", HtmlEncoder.Default);
+            if (IsSplit) output.AddClass("ms-auto", HtmlEncoder.Default);
 
             output.PreContent.SetHtmlContent($"<a href=\"#\" class=\"nav-link {(IsActive ? "active" : "")}\" data-bs-toggle=\"tab\" data-bs-target=\"#tab-{Id}\" role=\"tab\">");
             output.PostContent.SetHtmlContent($"</a>");
