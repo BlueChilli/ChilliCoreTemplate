@@ -1,0 +1,10 @@
+@model IFieldInnerTemplateModel<RadioItemFieldTemplateOptions>
+@{
+    var isTrue = Convert.ToBoolean(Model.Value);
+    var removeValidations = Model.HtmlAttributes.Keys.Where(k => k.StartsWith("data-val")).ToList();
+    foreach (var key in removeValidations)
+    {
+        Model.HtmlAttributes.Remove(key);
+    }
+}
+<div class="form-check checkbox-lg"><input class="form-check-input" type="radio" value="True" name="@Model.Name" id="@(Model.Id)" @if (isTrue) { <text> checked="checked" </text> } @Model.HtmlAttributes.ToAttributeHtmlContent()></div>

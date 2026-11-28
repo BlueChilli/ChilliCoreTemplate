@@ -244,8 +244,14 @@ BlueChilli.validateACN = function (value) {
 
 BlueChilli.checkFragment = function () {
     if (document.location.hash.length > 0) {
-        $('.nav-tabs a[data-bs-target="' + document.location.hash + '"]').tab("show");
+        BlueChilli.switchTab(document.location.hash);
     }
+}
+
+//BlueChilli.switchTab('details') or BlueChilli.switchTab('#tab-details') shows the tab whose target is #tab-details
+BlueChilli.switchTab = function (tabId) {
+    if (!tabId.startsWith('#tab')) tabId = '#tab-' + tabId;
+    $('.nav-tabs a[data-bs-target="' + tabId + '"]').tab("show");
 }
 
 BlueChilli.uploadSummernoteImage = function (id, url, file) {
@@ -427,6 +433,17 @@ $(function () {
     };
 })(jQuery, window);
 
+//Decodes a base64 string (e.g. an X-Ajax-File response body) into bytes for a Blob
+function base64ToArrayBuffer(data) {
+    var binaryString = window.atob(data);
+    var binaryLen = binaryString.length;
+    var bytes = new Uint8Array(binaryLen);
+    for (var i = 0; i < binaryLen; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes;
+};
+
 //new ajaxForm - captures submit event on form, dsplays throbbers, detects error in partial view result
 //$("#myForm").ajaxForm({}).done(function() { }).fail(function() { }).always(function() { });
 //target for partial view defaults to #ajaxForm-container and can be a function whichs returns selector.
@@ -451,25 +468,44 @@ $(function () {
                 var target = typeof (settings.target) == 'function' ? settings.target() : settings.target;
                 if (settings.beforeSubmit != null) settings.beforeSubmit();
 
+                //The button that submitted the form (it may sit outside the form via its form attribute).
+                //A programmatic submit has no submitter, so fall back to the form's own submit buttons.
+                var submitter = e.originalEvent ? e.originalEvent.submitter : null;
+                var action = form.attr('action');
+                form.find('input.js-ajaxform-submitter').remove();
+                if (submitter) {
+                    var $submitter = $(submitter);
+                    action = $submitter.attr('formaction') || action;
+                    var name = $submitter.attr('name');
+                    //Post the submitter's name/value as a browser submit would, unless the form already has a field of that name
+                    if (name && form.find('[name="' + name + '"]').not('button, input[type="submit"], input[type="image"]').length == 0) {
+                        $('<input type="hidden" class="js-ajaxform-submitter">').attr('name', name).val($submitter.val()).appendTo(form);
+                    }
+                }
+
                 if (settings.indication == 'button') {
-                    var button = form.find('input[type="submit"],button[type="submit"]');
+                    var button = submitter ? $(submitter) : form.find('input[type="submit"],button[type="submit"]');
                     if ($.ladda != null && button.hasClass('ladda-button')) {
                         var l = button.ladda();
                         l.ladda('start');
                     } else {
+                        button.find('.spinner-border').removeClass('hide');
                         button.prop('disabled', true).addClass('busy');
                     }
                 }
 
                 if (form.attr('enctype') == 'multipart/form-data') settings.useFormData = true;
                 $(target).find('.validation-summary-errors').remove();
-                $(target).ajaxLoad({ url: form.attr('action'), data: settings.useFormData ? new FormData(form[0]) : form.serialize(), type: 'POST' })
+                $(target).ajaxLoad({ url: action, data: settings.useFormData ? new FormData(form[0]) : form.serialize(), type: 'POST' })
                     .always(function (result) {
                         var targetLoaded = $(target);
                         if (targetLoaded.find('input[type="submit"],button[type="submit"]').prop('disabled', false).removeClass('busy').ladda)
                             targetLoaded.find('input[type="submit"],button[type="submit"]').prop('disabled', false).ladda().ladda('stop');
                         if (form.find('input[type="submit"],button[type="submit"]').prop('disabled', false).removeClass('busy').ladda)
                             form.find('input[type="submit"],button[type="submit"]').prop('disabled', false).ladda().ladda('stop');
+                        if (submitter) $(submitter).prop('disabled', false).removeClass('busy').find('.spinner-border').addClass('hide');
+                        targetLoaded.find('input[type="submit"],button[type="submit"]').find('.spinner-border').addClass('hide');
+                        form.find('input[type="submit"],button[type="submit"]').find('.spinner-border').addClass('hide');
                         targetLoaded.find('img#ajax-loader').hide();
 
                         if (targetLoaded.find('.validation-summary-errors').length == 0) {

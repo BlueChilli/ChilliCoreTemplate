@@ -114,6 +114,8 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
         public virtual ActionResult ResetPassword(int userId)
         {
             var user = _accountService.Get<AccountViewModel>(userId, visibleOnly: true);
+            if (user == null) return NotFound();
+
             var result = _accountService.Password_SetRequestToken(user.Id);
 
             if (!result.Success)
@@ -261,10 +263,10 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
             return this.ServiceCall(() => _service.Users_Export(model))
                 .OnSuccess(m =>
                 {
-                    return new FileContentResult(m.ToByteArray(), MyMediaTypeNames.Text.Csv)
-                    {
-                        FileDownloadName = $"UserExport_{DateTime.UtcNow.ToTimezone().ToIsoDate()}.csv"
-                    };
+                    //Posted with ajaxForm: the X-Ajax-File headers make the client save the base64 body as a file
+                    Response.Headers["X-Ajax-File"] = $"UserExport_{DateTime.UtcNow.ToTimezone().ToIsoDate()}.csv";
+                    Response.Headers["X-Ajax-FileType"] = MyMediaTypeNames.Text.Csv;
+                    return Content(Convert.ToBase64String(m.ToByteArray()));
                 })
                 .OnFailure(m => { return Export(); })
                 .Call();
@@ -331,13 +333,8 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
                 .Call();
         }
 
-        public ActionResult InviteResend(int id)
-        {
-            return this.ServiceCall(() => _companyService.Company_Admin_Get(id)).Call();
-        }
-
-        [HttpPost, ActionName("InviteResend")]
-        public virtual ActionResult InviteResendPost(int id)
+        [HttpPost]
+        public virtual ActionResult InviteResend(int id)
         {
             return this.ServiceCall(() => _accountService.Invite_Resend(id))
                 .OnSuccess(m =>
@@ -345,7 +342,7 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
                     TempData[PageMessage.Key()] = PageMessage.Success($"{m.FirstName} has been successfully re-invited.");
                     return Mvc.Admin.User_Invite.Redirect(this);
                 })
-                .OnFailure(() => InviteResend(id))
+                .OnFailure(() => Invite())
                 .Call();
         }
 

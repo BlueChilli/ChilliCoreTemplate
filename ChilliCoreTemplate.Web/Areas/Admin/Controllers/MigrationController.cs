@@ -24,6 +24,11 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
             return View("MigrationImport", new MigrationImportModel());
         }
 
+        public IActionResult Index()
+        {
+            return Mvc.Admin.Migration_Import.Redirect(this);
+        }
+
         [HttpPost]
         public ActionResult Import(MigrationImportModel model)
         {

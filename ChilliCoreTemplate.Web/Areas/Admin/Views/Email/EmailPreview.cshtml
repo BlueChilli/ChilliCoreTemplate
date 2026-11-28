@@ -32,6 +32,11 @@
         var data = @Html.Raw(Model.Emails.Select(x => x.Data).ToJson(new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore, Formatting = Formatting.Indented }));
 
         $(function () {
+            $('#Id').chosen({
+                allow_single_deselect: true,
+                width: "100%"
+            });
+
                 $('#Id').change(function () {
                 $('#Data').val(JSON.stringify(data[$(this).val()], null, 4));
             });

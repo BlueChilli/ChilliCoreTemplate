@@ -15,7 +15,7 @@
             @foreach (var child in children)
             {
             <li class="nav-item">
-                <a href="@child.Url" class="nav-link @Html.When(child.IsActive, "font-bold") @target">@child.Title</a>
+                <a href="@child.Url" class="nav-link @Html.When(child.IsActive, "font-bold")" @target>@child.Title</a>
             </li>
             }
         </ul>

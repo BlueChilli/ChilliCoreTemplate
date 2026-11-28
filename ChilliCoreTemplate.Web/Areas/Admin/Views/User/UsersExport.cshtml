@@ -14,9 +14,9 @@
     </div>
 }
 <script>
-    $('#@Mvc.Admin.User_Export.GetFormId()').submit(function () {
+    //The CSV comes back through ajaxForm as an X-Ajax-File download; a failed post re-renders the modal with its errors
+    $('#@Mvc.Admin.User_Export.GetFormId()').ajaxForm({ target: '#@Mvc.Admin.User_Export.GetModalId()_content' }).done(function () {
         $('#@Mvc.Admin.User_Export.GetModalId()').modal('hide');
-        return true;
     });
 
     $('#@Html.IdFor(m => m.Roles)').chosen({

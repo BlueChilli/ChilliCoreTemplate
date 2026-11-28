@@ -1,6 +1,6 @@
 @model FieldTemplateModel
 <div class="mb-3">
-    <label for="@Model.ModelId" class="form-label @Html.When(Model.IsMandatory, "mandatory")">@Model.DisplayName @if(!String.IsNullOrEmpty(Model.HelpText)) {<br/><span class="text-sm text-muted">@Html.Raw(Model.HelpText)</span>}</label>
+    <label for="@Model.ModelId" class="form-label @Html.When(Model.IsMandatory, "mandatory")">@Model.DisplayName <field-help-text help-text="@Model.HelpText" is-tool-tip="@Model.HelpTextAsToolTip"></field-help-text></label>
     <div class="@Model.GetFieldSize()">
         @FieldTemplateModel.InnerTemplateMarker
     </div>

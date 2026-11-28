@@ -378,11 +378,22 @@ ol.nested-counter-list-level3 {
     z-index: 1060 !important;
 }
 
+@media (min-width: 1400px) {
+    .modal-xxl {
+        max-width: 1600px;
+        width: 95vw;
+    }
+}
+
 //selected filters in a filter-tag
-.filter select:has(option:checked:not([value])),
-.filter select:has(option:checked:not([value=""])) {
+.filter-tag select:has(option:checked:not([value])),
+.filter-tag select:has(option:checked:not([value=""])) {
     border-color: $primary;
     box-shadow: 0 0 0 0.20rem rgba(54, 45, 172, 0.25);
+}
+
+.text-multiline {
+    white-space: pre-wrap;
 }
 
 /* Previous core which may still be needed. Also lots from inspinia patch which probably needs to be in here

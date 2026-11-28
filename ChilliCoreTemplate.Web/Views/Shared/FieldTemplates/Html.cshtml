@@ -17,7 +17,7 @@
     @<script>
         $(function () {
             $('.@jsId').summernote({
-                height: 200,
+                height: @options.Height,
                 @if (options.Toolbar != null)
                 {
                 @:toolbar: @options.ToolbarJson(),

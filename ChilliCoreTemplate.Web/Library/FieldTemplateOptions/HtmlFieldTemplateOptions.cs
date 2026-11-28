@@ -25,6 +25,9 @@ namespace ChilliCoreTemplate.Web
 
         public bool IsInModal { get; set; }
 
+        // The editor's height in pixels.
+        public int Height { get; set; } = 200;
+
         public IHtmlContent ToolbarJson()
         {
             var items = Toolbar.Select(g => $"['{g.Key}', [{g.Value.Select(i => $"'{i}'").ToDelimitedString(",")}]]").ToList();

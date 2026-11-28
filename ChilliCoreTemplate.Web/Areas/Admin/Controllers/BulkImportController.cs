@@ -13,6 +13,8 @@ using ChilliCoreTemplate.Service.EmailAccount;
 using System;
 using System.Net.Mime;
 using ChilliSource.Core.Extensions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
 namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
 {
@@ -22,10 +24,12 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
     public class BulkImportController : Controller
     {
         private readonly BulkImportService _service;
+        private readonly IWebHostEnvironment _env;
 
-        public BulkImportController(BulkImportService service)
+        public BulkImportController(BulkImportService service, IWebHostEnvironment environment)
         {
             _service = service;
+            _env = environment;
         }
 
         public ActionResult Index()
@@ -43,9 +47,11 @@ namespace ChilliCoreTemplate.Web.Areas.Admin.Controllers
             return this.ServiceCall(() => _service.Download(id))
                 .OnSuccess(m =>
                 {
+                    //Prefix the environment name outside production so downloads from different environments can't be confused
+                    var env = _env.IsProduction() ? "" : $"{_env.EnvironmentName}_";
                     return new FileStreamResult(m, MediaTypeNames.Application.Zip)
                     {
-                        FileDownloadName = $"BulkImport_{id}_{DateTime.UtcNow.ToTimezone().ToIsoDate()}.zip"
+                        FileDownloadName = $"{env}BulkImport_{id}_{DateTime.UtcNow.ToTimezone().ToIsoDate()}.zip"
                     };
                 })
                 .Call();

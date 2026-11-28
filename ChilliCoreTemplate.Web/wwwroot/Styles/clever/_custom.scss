@@ -6,3 +6,7 @@
 /*.bg-surface-secondary {
     background-color: $secondary!important;
 }*/
+
+.table.dataTable .table-light th a {
+    color: $table-link-color;
+}

@@ -10,7 +10,7 @@
     }
     @foreach (var menu in Model.RootMenus)
     {
-        @await Html.PartialAsync("_LeftMenu.cshtml", menu);
+        @await Html.PartialAsync($"{Model.View}.cshtml", menu);
     }
 </ul>
 <!-- Divider -->

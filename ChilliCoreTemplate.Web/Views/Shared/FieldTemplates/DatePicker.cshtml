@@ -7,6 +7,8 @@
     {
         Model.Options.PreAddOn = FieldTemplateOptions.IconAddOn("calendar-fill");
     }
+    var startDate = Model.Options.PastDateEnabled ? "" : Model.Options.TodayEnabled ? "0d" : "+1d";
+    var endDate = Model.Options.FutureDateEnabled ? "" : Model.Options.TodayEnabled ? "0d" : "-1d";
 }
 <div class="input-group">
     @Model.Options.PreAddOn
@@ -23,11 +25,15 @@
         $(function () {
             $('#@Model.Id').datepicker({
                 format: 'dd/mm/yyyy',
-                todayBtn: "linked",
+                todayBtn: @(Model.Options.TodayButton ? Html.Raw("\"linked\"") : Html.Raw("false")),
+                clearBtn: @(Model.Options.ClearButton ? "true" : "false"),
                 keyboardNavigation: false,
                 forceParse: true,
                 calendarWeeks: true,
-                autoclose: true
+                autoclose: true,
+                daysOfWeekDisabled: '@(Model.Options.WeekendsEnabled ? "" : "0,6")',
+                endDate: '@endDate',
+                startDate: '@startDate'
             });
             $('#@Model.Id').siblings('.input-group-text').on('click', function () {
                 $('#@Model.Id').datepicker('show');

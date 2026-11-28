@@ -389,5 +389,7 @@ namespace ChilliCoreTemplate.Web
         public string Name { get; set; }
 
         public IEnumerable<MenuElement> RootMenus { get; set; }
+
+        public string View = "_LeftMenu";
     }
 }
