@@ -16,18 +16,18 @@ namespace ChilliCoreTemplate.Service.EmailAccount
     public partial class AccountService
     {
 
-        public void QueueCompanyMail(RazorTemplate template, string to, IEmailTemplateDataModel model, List<IEmailAttachment> attachments = null, EmailData_Address from = null, EmailData_Address bcc = null)
+        public void QueueCompanyMail(RazorTemplate template, string to, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address from = null, EmailData_Address bcc = null)
         {
             QueueCompanyMail(User.UserData().CompanyId, template, to, model, attachments, from, bcc);
         }
 
-        public void QueueCompanyMail(int? companyId, RazorTemplate template, string to, IEmailTemplateDataModel model, List<IEmailAttachment> attachments = null, EmailData_Address from = null, EmailData_Address bcc = null)
+        public void QueueCompanyMail(int? companyId, RazorTemplate template, string to, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address from = null, EmailData_Address bcc = null)
         {
             var company = companyId.HasValue ? Context.Companies.First(c => c.Id == companyId.Value) : null;
             QueueCompanyMail(company, template, to, model, attachments, from, bcc);
         }
 
-        public void QueueCompanyMail(Company company, RazorTemplate template, string to, IEmailTemplateDataModel model, List<IEmailAttachment> attachments = null, EmailData_Address from = null, EmailData_Address bcc = null)
+        public void QueueCompanyMail(Company company, RazorTemplate template, string to, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address from = null, EmailData_Address bcc = null)
         {
             EmailData_Address replyTo = null;
             if (company != null)
@@ -98,7 +98,10 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         {
             return context.Users
                 .Include(x => x.UserRoles)
-                .Where(x => x.UserRoles.Any(r => r.CompanyId == companyId && r.Role.HasFlag(Role.CompanyAdmin)) && x.Status != UserStatus.Deleted);
+                .Where(x => x.UserRoles.Any(r => r.CompanyId == companyId && r.Role.HasFlag(Role.CompanyAdmin)) && x.Status != UserStatus.Deleted)
+                .OrderBy(x => x.Status == UserStatus.Activated ? 0
+                    : x.Status == UserStatus.Registered ? 1 : 2)
+                .ThenBy(x => x.Id);
         }
 
         internal static SelectList AdminEmailList(DataContext context, int companyId)

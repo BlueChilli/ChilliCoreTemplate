@@ -64,6 +64,13 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             return Password_ResetRequest(account);
         }
 
+        public ServiceResult Password_ResetRequest(int id)
+        {
+            var account = GetAccount(id, includeDeleted: true, visibleUsers: true);
+            if (account == null) return ServiceResult.AsError("User not found");
+            return Password_ResetRequest(account);
+        }
+
         private ServiceResult Password_ResetRequest(User account)
         {
             var request = Password_SetRequestToken(account, null, out bool wasExpired);

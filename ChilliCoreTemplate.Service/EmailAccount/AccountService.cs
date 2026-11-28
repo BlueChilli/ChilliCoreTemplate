@@ -60,7 +60,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
         public const string ProfilePhotoFolder = "Profile";
 
-        public bool IsApi { get; set; }
+        public bool IsApi { get => _email.IsApi; set => _email.IsApi = value; }
 
         public IQueryable<User> VisibleUsers()
         {
@@ -908,12 +908,12 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             return ServiceResult<object>.AsSuccess();
         }
 
-        internal User GetAccount(int? id, bool includeDeleted = false)
+        internal User GetAccount(int? id, bool includeDeleted = false, bool visibleUsers = false)
         {
             if (id == null)
                 return null;
 
-            var query = Context.Users.Where(a => a.Id == id);
+            var query = visibleUsers ? VisibleUsers(this).Where(a => a.Id == id) : Context.Users.Where(a => a.Id == id);
 
             if (!includeDeleted)
                 query = query.Where(a => a.Status != UserStatus.Deleted);

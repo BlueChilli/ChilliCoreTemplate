@@ -36,7 +36,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             {
                 var account = createAccountRequest.Result;
                 model.Token = account.GetToken(UserTokenType.Invite);
-                model.Inviter = User.Identity.Name;
+                model.Inviter = User?.Identity?.Name;
                 var role = model.InviteRole;
                 if (role.CompanyId.HasValue && role.CompanyName == null)
                 {
@@ -66,7 +66,8 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
         public ServiceResult<AccountViewModel> Invite_Resend(int id)
         {
-            var account = GetAccount(id);
+            var account = GetAccount(id, visibleUsers: true);
+            if (account == null) return ServiceResult<AccountViewModel>.AsError("User not found");
             var model = _mapper.Map<InviteEditModel>(account);
             return Invite(model, sendEmail: true, isReInvite: true);
         }
