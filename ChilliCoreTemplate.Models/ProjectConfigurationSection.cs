@@ -262,6 +262,11 @@ namespace ChilliCoreTemplate.Models
         public string Bucket => _section.GetString("S3:Bucket");
 
         /// <summary>
+        /// Gets a value of S3 region.
+        /// </summary>
+        public string Region => _section.GetString("S3:Region");
+
+        /// <summary>
         /// Gets a value of S3 host name.
         /// </summary>        
         public string Host => _section.GetString("S3:Host") ?? "s3.amazonaws.com";

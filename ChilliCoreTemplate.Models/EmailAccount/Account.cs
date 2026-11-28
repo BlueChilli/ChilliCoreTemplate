@@ -19,10 +19,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
     {
         public int Id { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, MaxLength(100), EmailAddressWeb, DisplayName("Username")]
@@ -91,10 +91,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
 
         public Guid? CompanyGuid { get; set; }
 
-        [Required, MaxLength(25), Placeholder("Your first name")]
+        [Required, MaxLength(50), Placeholder("Your first name")]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25), Placeholder("Your last name")]
+        [Required, MaxLength(50), Placeholder("Your last name")]
         public string LastName { get; set; }
 
         [Required, EmailAddressWeb, MaxLength(100), Placeholder("Your email address")]
@@ -284,10 +284,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
 
     public class AccountDetailsEditModel
     {
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
 
@@ -404,10 +404,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
     {
         public string ExternalId { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, MaxLength(100), EmailAddressWeb, DataType(DataType.EmailAddress)]
@@ -500,10 +500,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
             this.UserRoles = new List<RoleSelectionViewModel>();
         }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, MaxLength(100), EmailAddressWeb, DataType(DataType.EmailAddress)]

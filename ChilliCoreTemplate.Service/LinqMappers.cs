@@ -23,6 +23,15 @@ namespace ChilliCoreTemplate.Service
             var _storagePath = serviceProvider.GetRequiredService<FileStoragePath>();
             var _mapper = serviceProvider.GetRequiredService<IMapper>();
 
+            Configure(_storagePath, _mapper);
+        }
+
+        /// <summary>
+        /// Registers the maps without a service provider, so tests can configure LinqMapper without DI.
+        /// LinqMapper is a process-wide registry that throws on a duplicate map, so call this once per process.
+        /// </summary>
+        public static void Configure(FileStoragePath _storagePath, IMapper _mapper)
+        {
             LinqMapper.AllowNullPropertyProjection(p => !IsComplexType(p.PropertyType));
 
             CompanyApiService.LinqMapper_Config(_storagePath);

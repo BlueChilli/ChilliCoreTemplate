@@ -61,7 +61,8 @@ namespace ChilliCoreTemplate.Service
                 options => options
                     .CommandTimeout(180)
                     .EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null)
-                    .UseNetTopologySuite());
+                    .UseNetTopologySuite())
+                    .AddInterceptors(new JSONCommandInterceptor());
 
             builder.EnableSensitiveDataLogging();
         }

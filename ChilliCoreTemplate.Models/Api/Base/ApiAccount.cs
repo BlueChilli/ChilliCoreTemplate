@@ -33,10 +33,10 @@ namespace ChilliCoreTemplate.Models.Api
 
     public class RegistrationApiModel
     {
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, EmailAddressWeb, MaxLength(100)]
@@ -95,10 +95,10 @@ namespace ChilliCoreTemplate.Models.Api
         [HttpPostedFileExtensions(allowedExtensions: Constants.AllowedGraphicExtensions)]
         public IFormFile ProfilePhotoFile { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, PhoneNumber("AU", PhoneNumbers.PhoneNumberType.MOBILE, ErrorMessage = "Please enter a valid Australian mobile number"), MaxLength(15)]
@@ -143,10 +143,10 @@ namespace ChilliCoreTemplate.Models.Api
         [Required]
         public Guid AnonymousUserId { get; set; }   //For example id used to track before account created
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, EmailAddressWeb, MaxLength(100)]
@@ -187,10 +187,10 @@ namespace ChilliCoreTemplate.Models.Api
 
     public class InviteEditApiModel : IValidatableObject
     {
-        [MaxLength(25)]
+        [MaxLength(50)]
         public string FirstName { get; set; }
 
-        [MaxLength(25)]
+        [MaxLength(50)]
         public string LastName { get; set; }
 
         public string FullName => String.IsNullOrEmpty(FirstName) && String.IsNullOrEmpty(LastName) ? null : $"{FirstName} {LastName}".Trim();
@@ -250,11 +250,11 @@ namespace ChilliCoreTemplate.Models.Api
     [HybridBindClass(defaultBindingOrder: new[] { Source.Route, Source.Body, Source.Form })]
     public class PatchAccountTokenApiModel : UserTokenModel, IPatchable
     {
-        [MaxLength(25)]
+        [MaxLength(50)]
         public string FirstName { get => _firstName; set { _firstName = value; _setProperties.Add(nameof(FirstName)); } }
         private string _firstName;
 
-        [MaxLength(25)]
+        [MaxLength(50)]
         public string LastName { get => _lastName; set { _lastName = value; _setProperties.Add(nameof(LastName)); } }
         private string _lastName;
 
@@ -278,10 +278,10 @@ namespace ChilliCoreTemplate.Models.Api
         [JsonIgnore] //From session
         public int Id { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string FirstName { get; set; }
 
-        [Required, MaxLength(25)]
+        [Required, MaxLength(50)]
         public string LastName { get; set; }
 
         [Required, EmailAddressWeb, MaxLength(100)]
@@ -315,10 +315,10 @@ namespace ChilliCoreTemplate.Models.Api
         public string Phone { get; set; }
         public bool PhoneSpecified { get; set; }
 
-        [MaxLength(25)]
+        [MaxLength(50)]
         public string FirstName { get; set; }
 
-        [MaxLength(25)]
+        [MaxLength(50)]
         public string LastName { get; set; }
         public bool NameSpecified { get; set; }
 

@@ -4,6 +4,8 @@ using ChilliSource.Cloud.Core.Distributed;
 using ChilliSource.Cloud.Core.EntityFramework;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using System;
 using System.Linq;
 using System.Reflection;
 
@@ -70,7 +72,39 @@ namespace ChilliCoreTemplate.Data
                 }
             }
 
+            //SQLite (tests only) has no native DateTimeOffset storage - the default TEXT mapping breaks
+            //ordering and comparison. Store as binary instead. Never applied to SQL Server.
+            //EF's DateTimeOffsetToBinaryConverter packs local ticks, so it orders by wall-clock time and hides
+            //offset bugs. SQL Server's datetimeoffset compares instants, so pack UTC ticks to match it.
+            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            {
+                var offsetConverter = new ValueConverter<DateTimeOffset, long>(v => ToUtcBinary(v), v => FromUtcBinary(v));
+                foreach (var property in modelBuilder.Model.GetEntityTypes()
+                    .SelectMany(x => x.GetProperties())
+                    .Where(x => x.ClrType == typeof(DateTimeOffset) || x.ClrType == typeof(DateTimeOffset?)))
+                {
+                    property.SetValueConverter(offsetConverter);
+                }
+
+                //ToJson() owned types declare a SQL Server container column type (nvarchar(max)) that SQLite
+                //cannot parse, so EnsureCreated fails. Drop it and let SQLite pick its own.
+                foreach (var entityType in modelBuilder.Model.GetEntityTypes().Where(x => x.IsOwned()))
+                {
+                    entityType.SetContainerColumnType(null);
+                }
+            }
+
             Project_OnModelCreating(modelBuilder);
+        }
+
+        //Same layout as DateTimeOffsetToBinaryConverter (offset minutes in the low 11 bits), but UTC ticks above them
+        private static long ToUtcBinary(DateTimeOffset v) => ((v.UtcTicks / 1000) << 11) | ((long)v.Offset.TotalMinutes & 0x07FF);
+
+        private static DateTimeOffset FromUtcBinary(long v)
+        {
+            var offsetMinutes = (int)(v & 0x07FF);
+            if (offsetMinutes >= 0x0400) offsetMinutes -= 0x0800;
+            return new DateTimeOffset((v >> 11) * 1000, TimeSpan.Zero).ToOffset(TimeSpan.FromMinutes(offsetMinutes));
         }
 
     }

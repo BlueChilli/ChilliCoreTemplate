@@ -69,6 +69,7 @@ namespace ChilliCoreTemplate.Service
                 AccessKeyId = s3Element.AccessKeyId,
                 SecretAccessKey = s3Element.SecretAccessKey,
                 Bucket = s3Element.Bucket,
+                Region = s3Element.Region,
                 Host = s3Element.Host
             };
 
