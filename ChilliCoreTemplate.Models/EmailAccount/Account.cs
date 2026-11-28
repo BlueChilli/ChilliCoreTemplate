@@ -40,6 +40,7 @@ namespace ChilliCoreTemplate.Models.EmailAccount
             }
         }
         public string FullName { get; set; }
+        public string GetDisplayName() => String.IsNullOrWhiteSpace(FullName) ? "Unknown" : FullName;
 
         public string ProfilePhotoPath { get; set; }
 
@@ -426,6 +427,16 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         public InviteRoleViewModel InviteRole { get; set; }
 
         public bool IsAnonymous { get; set; }
+
+        public void SetNames(string fullName)
+        {
+            if (!String.IsNullOrEmpty(fullName))
+            {
+                var names = fullName.Split(' ');
+                FirstName = names[0];
+                if (names.Length > 1) LastName = String.Join(' ', names.Skip(1).ToList());
+            }
+        }
     }
 
     public class InviteRoleViewModel : IValidatableObject

@@ -1,5 +1,6 @@
 using ChilliCoreTemplate.Models;
 using ChilliSource.Cloud.Core;
+using ChilliSource.Cloud.Web;
 using ChilliSource.Cloud.Web.MVC;
 using ChilliSource.Core.Extensions;
 using HtmlAgilityPack;
@@ -235,6 +236,7 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         string Email { get; set; }
         string Phone { get; set; }
         bool IsApi { get; set; }
+        bool CanUnsubscribe { get; set; }
     }
 
 
@@ -814,5 +816,11 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         public string Email { get; set; }
 
         public string Reason { get; set; }
+    }
+
+    public class EmailTestModel
+    {
+        [Required, EmailAddressWeb]
+        public string Email { get; set; }
     }
 }

@@ -620,6 +620,16 @@ namespace ChilliCoreTemplate.Models
         /// Gets the bucket name
         /// </summary>
         public bool Hsts => _section.GetValue<bool>("Hsts");
+
+        /// <summary>
+        /// File extensions (e.g. ".php") whose requests are rejected, to block vulnerability scanners.
+        /// </summary>
+        public List<string> BannedFileExtensions => _section.GetSection("BannedFileExtensions").Get<List<string>>() ?? [];
+
+        /// <summary>
+        /// Request paths (e.g. "/wp-admin") that are rejected, to block vulnerability scanners.
+        /// </summary>
+        public List<string> BannedPaths => _section.GetSection("BannedPaths").Get<List<string>>() ?? [];
     }
 
     public class MobileSection

@@ -47,6 +47,26 @@ public static class IEnumerableExtensions
         return list.ToPagedList(paging.PageNumber ?? 1, paging.PageSize ?? 10);
     }
 
+    /// <summary>
+    /// Wraps already paged and post-processed rows in a PagedList that keeps the paging counts of the source page,
+    /// e.g. after paging in the database and then mapping or enriching the page in memory.
+    /// </summary>
+    /// <param name="list">The rows of the page, after post-processing.</param>
+    /// <param name="pagedList">The page the rows were built from.</param>
+    public static PagedList<T> ToPagedList<T, T2>(this IEnumerable<T> list, PagedList<T2> pagedList)
+    {
+        var result = new PagedList<T>
+        {
+            PageCount = pagedList.PageCount,
+            PageSize = pagedList.PageSize,
+            CurrentPage = pagedList.CurrentPage,
+            TotalCount = pagedList.TotalCount,
+            UnfilteredCount = pagedList.UnfilteredCount,
+        };
+        result.AddRange(list);
+        return result;
+    }
+
     public static void AddDistinct<T>(this List<T> list, T item)
     {
         if (!list.Contains(item)) list.Add(item);

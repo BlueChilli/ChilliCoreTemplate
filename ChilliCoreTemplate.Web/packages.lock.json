@@ -1013,6 +1013,11 @@
           "Serilog": "2.0.0"
         }
       },
+      "SixLabors.Fonts": {
+        "type": "Transitive",
+        "resolved": "1.0.1",
+        "contentHash": "ljezRHWc7N0azdQViib7Aa5v+DagRVkKI2/93kEbtjVczLs+yTkSq6gtGmvOcx4IqyNbO3GjLt7SAQTpLkySNw=="
+      },
       "SixLabors.ImageSharp": {
         "type": "Transitive",
         "resolved": "3.1.11",
@@ -1195,6 +1200,8 @@
           "FoolProof.Core": "[1.3.1, )",
           "HtmlAgilityPack": "[1.11.71, )",
           "HybridModelBinding": "[0.18.1-alpha.5, )",
+          "LazyCache": "[2.4.0, )",
+          "SixLabors.Fonts": "[1.0.1, )",
           "Stripe.net": "[47.0.0, )"
         }
       },

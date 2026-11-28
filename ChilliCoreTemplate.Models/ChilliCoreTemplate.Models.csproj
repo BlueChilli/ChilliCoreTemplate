@@ -23,6 +23,8 @@
     <PackageReference Include="FoolProof.Core" Version="1.3.1" />
     <PackageReference Include="HtmlAgilityPack" Version="1.11.71" />
     <PackageReference Include="HybridModelBinding" Version="0.18.1-alpha.5" />
+    <PackageReference Include="LazyCache" Version="2.4.0" />
+    <PackageReference Include="SixLabors.Fonts" Version="1.0.1" />
     <PackageReference Include="Stripe.net" Version="47.0.0" />
   </ItemGroup>
 </Project>
