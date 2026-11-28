@@ -1027,6 +1027,11 @@
           "SixLabors.ImageSharp": "3.1.11"
         }
       },
+      "SmtpServer": {
+        "type": "Transitive",
+        "resolved": "11.0.0",
+        "contentHash": "retmxNh3frBhwqlXoblO595at6/B/MTLW/Fa3XnXlrJMpF2KAhndxno9ws6y+dsSVwrYkLGRhrnLJcK3CuJbnQ=="
+      },
       "Sqids": {
         "type": "Transitive",
         "resolved": "3.1.0",
@@ -1177,7 +1182,6 @@
         "type": "Project",
         "dependencies": {
           "ChilliCoreTemplate.Models": "[1.0.0, )",
-          "ChilliSource.Cloud.Core": "[2.0.0-alpha0183, )",
           "Microsoft.AspNetCore.DataProtection.EntityFrameworkCore": "[10.0.11, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.11, )"
         }
@@ -1216,6 +1220,7 @@
           "MiniProfiler.AspNetCore.Mvc": "[4.5.4, )",
           "Mjml.Net": "[3.8.0, )",
           "RestSharp.Serializers.NewtonsoftJson": "[112.1.0, )",
+          "SmtpServer": "[11.0.0, )",
           "Sqids": "[3.1.0, )",
           "Stripe.net": "[47.0.0, )",
           "Twilio": "[7.7.0, )"

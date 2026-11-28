@@ -43,13 +43,23 @@ namespace ChilliCoreTemplate.Web.Serilog
                 var context = _contextAccessor.HttpContext;
 
                 if (context.Request.HasFormContentType && context.Request.ContentLength.GetValueOrDefault(0) < 10 * 1024)
-                    form = context.Request.Form.Select(f => new KeyValuePair<ScalarValue, LogEventPropertyValue>(new ScalarValue(f.Key), new ScalarValue(f.Value))).ToList();
+                    form = context.Request.Form.Select(f => new KeyValuePair<ScalarValue, LogEventPropertyValue>(
+                        new ScalarValue(f.Key),
+                        IsSensitive(f.Key) ? new ScalarValue(MaskedValue) : new ScalarValue(f.Value))).ToList();
             }
 
             if (form == null) return;
 
             var property = new LogEventProperty(HttpRequestFormPropertyName, new DictionaryValue(form));
             logEvent.AddPropertyIfAbsent(property);
+        }
+
+        private static readonly string[] _sensitiveFields = { "password", "secret", "token", "pin", "apikey" };
+        private const string MaskedValue = "*****";
+
+        private static bool IsSensitive(string fieldName)
+        {
+            return fieldName != null && _sensitiveFields.Any(f => fieldName.Contains(f, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

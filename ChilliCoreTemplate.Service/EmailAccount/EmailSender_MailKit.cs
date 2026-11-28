@@ -94,8 +94,10 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         public async Task<ServiceResult<string>> SendAsync(EmailData data)
         {
             var mailSettings = _settings.MailSettings;
+            var shouldQuarantine = mailSettings.Quarantine.ShouldQuarantine(data.To.DefaultTo(""));
 
-            var client = _emailClientFactory.Invoke(mailSettings);
+            var client = shouldQuarantine ? new EmailClient(NullSmtpServer.Host, NullSmtpServer.Port) : _emailClientFactory.Invoke(mailSettings);
+            var okMatch = shouldQuarantine ? "Ok" : mailSettings.OkMatch;
 
             try
             {
@@ -118,8 +120,8 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
                 var result = await client.SendAsync(message);
 
-                if (!result.StartsWith(mailSettings.OkMatch, StringComparison.OrdinalIgnoreCase)) return ServiceResult<string>.AsError(error: result);
-                result = result.Substring(mailSettings.OkMatch.Length).Trim();
+                if (!result.StartsWith(okMatch, StringComparison.OrdinalIgnoreCase)) return ServiceResult<string>.AsError(error: result);
+                result = result.Substring(okMatch.Length).Trim();
                 return ServiceResult<string>.AsSuccess(String.IsNullOrEmpty(result) ? null : result);
             }
             catch (Exception ex)
@@ -167,14 +169,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             foreach(var recipient in to.Split(';')) 
             {
                 if (String.IsNullOrEmpty(recipient)) continue;
-                if (mailSettings.Quarantine.ShouldQuarantine(recipient))
-                {
-                    message.To.Add(mailSettings.Quarantine.Quarantine(recipient));
-                }
-                else
-                {
-                    message.To.Add(recipient);
-                }
+                message.To.Add(recipient);
             }
 
             if (mailSettings.Bcc != null)
@@ -187,11 +182,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 foreach (var bcc in data.Bcc.Where(x => x != null))
                 {
                     var recipient = bcc.Address;
-                    if (mailSettings.Quarantine.ShouldQuarantine(recipient))
-                    {
-                        message.Bcc.Add(mailSettings.Quarantine.Quarantine(recipient));
-                    }
-                    else
+                    if (!mailSettings.Quarantine.ShouldQuarantine(recipient))
                     {
                         message.Bcc.Add(bcc.ToMailAddress());
                     }

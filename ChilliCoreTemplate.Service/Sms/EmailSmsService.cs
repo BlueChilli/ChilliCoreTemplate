@@ -29,7 +29,7 @@ namespace ChilliCoreTemplate.Service.Sms
             if (String.IsNullOrEmpty(model.To) || !new EmailAddressWebAttribute().IsValid(model.To))
             {
                 //If email is not supplied reroute to default email address
-                model.To = $"{_config.ProjectName.ToLower()}@mailinator.com";
+                model.To = _config.AdminEmail;
             }
 
             _email.QueueMail(RazorTemplates.SendSmsViaEmail, model.To, new RazorTemplateDataModel<string> { Data = model.Message.Replace("\n", "<br/>") });

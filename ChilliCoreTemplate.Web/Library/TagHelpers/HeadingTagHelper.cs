@@ -1,9 +1,26 @@
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using System;
 using System.Linq;
+using System.Text.Encodings.Web;
 
 namespace ChilliCoreTemplate.Web.TagHelpers
 {
+    internal static class HeadingTitle
+    {
+        /// <summary>
+        /// HTML-encodes a heading title to prevent XSS, allowing only &lt;strong&gt; tags through.
+        /// To allow more tags (&lt;b&gt; etc.), switch to a whitelist of tags here.
+        /// </summary>
+        public static string Encode(string title)
+        {
+            if (String.IsNullOrEmpty(title)) return "";
+
+            return HtmlEncoder.Default.Encode(title)
+                .Replace("&lt;strong&gt;", "<strong>")
+                .Replace("&lt;/strong&gt;", "</strong>");
+        }
+    }
+
     public class HeadingsCardTagHelper : TagHelper
     {
         public HeadingSkin Skin { get; set; }
@@ -29,7 +46,7 @@ namespace ChilliCoreTemplate.Web.TagHelpers
             output.TagName = "div";
             output.Attributes.AppendAttribute("class", "card-header d-flex align-items-center");
 
-            output.PreContent.SetHtmlContent(Title);
+            output.PreContent.SetHtmlContent(HeadingTitle.Encode(Title));
         }
     }
 
@@ -61,10 +78,11 @@ namespace ChilliCoreTemplate.Web.TagHelpers
             if (hasTitle)
             {
                 var @class = context.AllAttributes.Any(x => x.Name == "class") ? context.AllAttributes["class"].Value : "";
+                var encodedTitle = HeadingTitle.Encode(Title);
 
                 title = Skin == HeadingSkin.Standard
-                    ? $"<div class=\"card\"><div class=\"card-header {@class}\">{Title}</div>"
-                    : $"<div class=\"card\"><div class=\"card-header border-bottom {@class}\"><h3 class=\"h3\">{Title}</h3></div>";
+                    ? $"<div class=\"card\"><div class=\"card-header {@class}\">{encodedTitle}</div>"
+                    : $"<div class=\"card\"><div class=\"card-header border-bottom {@class}\"><h3 class=\"h3\">{encodedTitle}</h3></div>";
             }
             var wrapperClass = Skin == HeadingSkin.Standard ? "list-group" : "card-body";
             output.PreContent.SetHtmlContent($"{title}<div class=\"{wrapperClass}\">");
@@ -104,7 +122,9 @@ namespace ChilliCoreTemplate.Web.TagHelpers
         {
             var skin = context.Items.ContainsKey("Skin") ? (HeadingSkin)context.Items["Skin"] : HeadingSkin.Standard;
             output.TagName = null;
+            var title = HeadingTitle.Encode(Title);
 
+            //Tooltip stays raw - bootstrap renders it with data-bs-html="true".
             var toolTipHtml = "";
             if (!String.IsNullOrEmpty(Tooltip))
             {
@@ -114,15 +134,15 @@ namespace ChilliCoreTemplate.Web.TagHelpers
             if (Format == HeadingFormat.Inline)
             {
                 var content = skin == HeadingSkin.Standard
-                    ? $"<div class=\"list-group-item d-flex justify-content-between align-items-start\"><div class=\"ms-2\"><div><strong>{Title}</strong>{toolTipHtml}</div></div>{(PreWrap ? "<span style=\"white-space: pre-wrap\">" : "")}"
-                    : $"<div class=\"row mb-2\"><div class=\"col-4 font-semibold\">{Title}</div><div class=\"col-8\">";
+                    ? $"<div class=\"list-group-item d-flex justify-content-between align-items-start\"><div class=\"ms-2\"><div><strong>{title}</strong>{toolTipHtml}</div></div>{(PreWrap ? "<span style=\"white-space: pre-wrap\">" : "")}"
+                    : $"<div class=\"row mb-2\"><div class=\"col-4 font-semibold\">{title}</div><div class=\"col-8\">";
 
                 output.PreContent.SetHtmlContent(content);
                 output.PostContent.SetHtmlContent(skin == HeadingSkin.Standard ? $"{(PreWrap ? "</span>" : "")}</div>" : "</div></div>");
             }
             else
             {
-                output.PreContent.SetHtmlContent($"<div class=\"list-group-item\"><div class=\"ms-2\"><div><strong>{Title}</strong>{toolTipHtml}</div></div><div class=\"ms-2 mt-4\">");
+                output.PreContent.SetHtmlContent($"<div class=\"list-group-item\"><div class=\"ms-2\"><div><strong>{title}</strong>{toolTipHtml}</div></div><div class=\"ms-2 mt-4\">");
                 output.PostContent.SetHtmlContent("</div></div>");
             }
         }

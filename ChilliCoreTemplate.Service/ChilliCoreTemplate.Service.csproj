@@ -27,6 +27,7 @@
     <PackageReference Include="LazyCache" Version="2.4.0" />
     <PackageReference Include="LazyCache.AspNetCore" Version="2.4.0" />    
 	<PackageReference Include="MailKit" Version="4.8.0" />
+	<PackageReference Include="SmtpServer" Version="11.0.0" />
 	<PackageReference Include="Microsoft.Azure.NotificationHubs" Version="4.2.0" />
     <PackageReference Include="AsyncEnumerator" Version="4.0.2" />
     <PackageReference Include="MiniProfiler.AspNetCore.Mvc" Version="4.5.4" />

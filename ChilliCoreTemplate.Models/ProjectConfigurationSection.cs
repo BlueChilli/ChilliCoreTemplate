@@ -424,24 +424,23 @@ namespace ChilliCoreTemplate.Models
         public string OkMatch => Host == "smtp.gmail.com" ? "2.0.0 OK" : Host == "smtp.sendgrid.net" ? "Ok: queued as" : "Ok";
     }
 
+    /// <summary>
+    /// When safe domains or safe emails are configured, email to anyone else is quarantined: it is sent to the local
+    /// NullSmtpServer, which discards it, instead of the real mail server.
+    /// </summary>
     public class MailConfigurationQuarantine
     {
+        public bool Enabled => SafeDomains.Any() || SafeEmails.Any();
+
         /// <summary>
         /// example.com,test.com
         /// </summary>
         public IEnumerable<string> SafeDomains { get; set; }
 
         /// <summary>
-        /// jim@example.com,jane@test.com
+        /// jim@example.com,jane@test.com. Plus addressing is allowed: jim+test@example.com is safe when jim@example.com is.
         /// </summary>
         public IEnumerable<string> SafeEmails { get; set; }
-
-        /// <summary>
-        /// mailinator.com. Emails not in safe domains will be sent to originalemail@mailinator.com. Where original email will have non alpanumeric characters replaced.
-        /// </summary>
-        public string QuarantineDomain { get; set; }
-
-        public Dictionary<string, string> Sanitise { get; set; }
 
         internal static MailConfigurationQuarantine FromSection(IConfigurationSection section)
         {
@@ -449,25 +448,26 @@ namespace ChilliCoreTemplate.Models
             var safeEmails = section.GetString("quarantine:safeEmails");
             return new MailConfigurationQuarantine
             {
-                QuarantineDomain = section.GetString("quarantine:quarantineDomain"),
                 SafeDomains = String.IsNullOrEmpty(safeDomains) ? new List<string>() : safeDomains.Split(','),
                 SafeEmails = String.IsNullOrEmpty(safeEmails) ? new List<string>() : safeEmails.Split(','),
-                Sanitise = section.GetSection("quarantine:sanitise").Get<Dictionary<string, string>>()
             };
         }
 
+        /// <summary>
+        /// True when any of the ; separated addresses is not safe.
+        /// </summary>
         public bool ShouldQuarantine(string email)
         {
-            if (!SafeDomains.Any()) return false;
-            var domain = email.GetEmailAddressDomain();
-            return !SafeDomains.Any(x => x.Same(domain)) && !SafeEmails.Any(x => x.Same(email));
+            if (!Enabled) return false;
+            var emails = email.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            return emails.Any(e => ShouldQuarantineSingle(e));
         }
 
-        public string Quarantine(string email, bool noDomain = false)
+        private bool ShouldQuarantineSingle(string email)
         {
-            var sanitised = email;
-            foreach (var item in Sanitise) sanitised = sanitised.Replace(item.Key, item.Value);
-            return noDomain ? sanitised : $"{sanitised}@{QuarantineDomain}";
+            var domain = email.GetEmailAddressDomain();
+            var emailBase = email.IndexOf('+') > 0 ? email.Substring(0, email.IndexOf("+")) + email.Substring(email.IndexOf("@")) : email;
+            return !SafeDomains.Any(x => x.Same(domain)) && !SafeEmails.Any(x => x.Same(emailBase));
         }
     }
 

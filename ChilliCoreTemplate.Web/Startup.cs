@@ -56,6 +56,7 @@ namespace ChilliCoreTemplate.Web
         {
             services.AddBackgroundTaskQueue();
             services.AddHostedService<WebhookServiceHostedService>();
+            services.AddHostedService<NullSmtpServer>();
             services.AddSingleton<CoreHostingEnvironment>();
 
             services.AddSingleton<MvcRouterAccessor>();

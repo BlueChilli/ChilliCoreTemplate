@@ -46,7 +46,7 @@ namespace ChilliCoreTemplate.Service.Sms
 
             if (_smsConfig.SendViaEmailRegex != null && _smsConfig.SendViaEmailRegex.IsMatch(model.To))
             {
-                _email.QueueMail(RazorTemplates.SendSmsViaEmail, $"{_config.ProjectName}@mailinator.com", new RazorTemplateDataModel<string> { Data = model.Message.Replace("\n", "<br/>") });
+                _email.QueueMail(RazorTemplates.SendSmsViaEmail, _config.AdminEmail, new RazorTemplateDataModel<string> { Data = model.Message.Replace("\n", "<br/>") });
                 return ServiceResult<string>.AsSuccess();
             }
 
