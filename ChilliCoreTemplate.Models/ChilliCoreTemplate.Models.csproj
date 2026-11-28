@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AWSSDK.Core" Version="4.0.3.15" />
     <PackageReference Include="ChilliSource.Cloud.Core" Version="2.0.0-alpha0183" />
     <PackageReference Include="ChilliSource.Cloud.Web.MVC" Version="2.0.0-alpha0148" />
     <PackageReference Include="ChilliSource.Cloud.Web" Version="2.0.0-alpha0051" />

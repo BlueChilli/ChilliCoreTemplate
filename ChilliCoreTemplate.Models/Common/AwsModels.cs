@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using ChilliSource.Core.Extensions;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,9 @@ namespace ChilliCoreTemplate.Models.Aws
     public class SnsNotification
     {
         public string NotificationType { get; set; }
+        /// <summary>Set instead of NotificationType when the event comes from SES configuration-set event publishing.</summary>
+        public string EventType { get; set; }
+        public string GetNotificationType() => NotificationType ?? EventType;
 
         public MailObject Mail { get; set; }
 
@@ -46,11 +50,34 @@ namespace ChilliCoreTemplate.Models.Aws
         public string Source { get; set; }
         public string SourceArn { get; set; }
         public string SourceIp { get; set; }
+        public string CallerIdentity { get; set; }
         public string SendingAccountId { get; set; }
         public IList<string> Destination { get; set; }
         public bool HeadersTruncated { get; set; }
         public IList<Header> Headers { get; set; }
         public CommonHeaders CommonHeaders { get; set; }
+        public Dictionary<string, List<string>> Tags { get; set; } = [];
+
+        /// <summary>
+        /// True when the mail was sent by the given IAM identity, or when it can't be told (no identity configured, or none in the notification).
+        /// Lets an app ignore SES events for mail sent by another app sharing the same SES account or SNS topic.
+        /// </summary>
+        public bool ConfirmCallerIdentity(string callerIdentity)
+        {
+            if (String.IsNullOrEmpty(callerIdentity))
+            {
+                return true;
+            }
+            if (!String.IsNullOrEmpty(this.CallerIdentity))
+            {
+                return this.CallerIdentity.Same(callerIdentity);
+            }
+            if (Tags != null && Tags.TryGetValue("ses:caller-identity", out var values) && values != null)
+            {
+                return values.Any(v => v.Same(callerIdentity));
+            }
+            return true;
+        }
     }
 
     public class Header

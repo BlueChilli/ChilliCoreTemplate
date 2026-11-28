@@ -66,7 +66,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 {
                     var message = await _templateViewRenderer.RenderAsync(queuedItem.Template.TemplateName, queuedItem.Model);
 
-                    message = MjmlToHtmlHelper.Render(message);
+                    message = await MjmlToHtmlHelper.RenderAsync(message);
 
                     var subject = templateDataModel?.Subject
                             .DefaultTo(queuedItem.Subject.DefaultTo(queuedItem.Template.Subject));
@@ -88,14 +88,15 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                         .Subject(subject)
                         .Attachments(f)
                         .ReplyTo(queuedItem.ReplyTo)
+                        .Cc(queuedItem.Cc)
                         .Bcc(queuedItem.Bcc)
                         .Html(message)
                         .Build();
 
-                    var byteArrayContent = emailData.ToByteArray();
+                    var stream = EmailDataStorage.Write(emailData);
                     var modelPath = await _fileStorage.SaveAsync(
                         new StorageCommand { FileName = $"{record.TrackingId}.dat", Folder = "Emails/Data" }
-                            .SetByteArraySource(byteArrayContent));
+                            .SetStreamSource(stream));
 
                     record.Model = modelPath;
                     record.IsReady = true;
@@ -136,8 +137,8 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                         .Take(sendRate * 40) //At capacity the task will take 40 seconds to run (with 15 second delay between task runs)
                         .ToListAsync();
 
-                    executionInfo.SendAliveSignal();
-                    if (executionInfo.IsCancellationRequested || emailsToSend.Count == 0)
+                    executionInfo?.SendAliveSignal();
+                    if (executionInfo?.IsCancellationRequested == true || emailsToSend.Count == 0)
                         return;
 
                     emailsToSend.ForEach(x => x.IsSending = true);
@@ -161,7 +162,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
         private async static Task SendEmailAsync(ITaskExecutionInfo executionInfo, IServiceProvider provider, Email email)
         {
-            executionInfo.SendAliveSignal();
+            executionInfo?.SendAliveSignal();
 
             using (var scope = provider.CreateScope())
             {
@@ -172,7 +173,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 try
                 {
                     var response = await storage.GetContentAsync(email.Model, null);
-                    var model = response.Stream.DeserializeTo<EmailData>();
+                    var model = await EmailDataStorage.ReadAsync(response.Stream);
                     model.To = email.Recipient; //So email can be adjusted via database editing
                     var result = await sender.SendAsync(model);
 

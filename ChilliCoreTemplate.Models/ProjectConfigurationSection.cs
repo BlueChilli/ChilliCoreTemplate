@@ -1,3 +1,4 @@
+using Amazon;
 using ChilliCoreTemplate.Models.Api.OAuth;
 using ChilliCoreTemplate.Models.EmailAccount;
 using ChilliCoreTemplate.Models.Stripe;
@@ -81,6 +82,7 @@ namespace ChilliCoreTemplate.Models
             StripeSettings = new StripeConfigurationSection(configuration.GetSection("ProjectSettings:Stripe"));
             ErrorLogSettings = new ErrorLogConfigurationSection(configuration.GetSection("ErrorLog"));
             SlackSettings = new SlackConfigurationSection(configuration.GetSection("Slack"));
+            AwsSes = new AwsSesSection(configuration.GetSection("AWS:SES"));
         }
 
         /// <summary>
@@ -229,6 +231,8 @@ namespace ChilliCoreTemplate.Models
         public ErrorLogConfigurationSection ErrorLogSettings { get; }
 
         public SlackConfigurationSection SlackSettings { get; }
+
+        public AwsSesSection AwsSes { get; }
     }
 
     #region Custom elements
@@ -943,5 +947,27 @@ namespace ChilliCoreTemplate.Models
         Low,
         Normal,
         High
+    }
+
+    /// <summary>
+    /// AWS SES settings (AWS:SES).
+    /// </summary>
+    public class AwsSesSection
+    {
+        private readonly IConfigurationSection _section;
+
+        public AwsSesSection(IConfigurationSection section)
+        {
+            _section = section;
+        }
+
+        public string Key => _section.GetString("Key");
+        public string Secret => _section.GetString("Secret");
+        public RegionEndpoint Region => String.IsNullOrEmpty(_section.GetString("Region")) ? null : RegionEndpoint.GetBySystemName(_section.GetString("Region"));
+
+        /// <summary>
+        /// IAM identity (caller identity) this app sends mail as. When set, SES notifications for mail sent by another identity are ignored.
+        /// </summary>
+        public string IAM => _section.GetString("IAM");
     }
 }

@@ -1,23 +1,27 @@
 ﻿using ChilliCoreTemplate.Models;
 using Mjml.Net;
 using System.IO;
+using System.Threading.Tasks;
 using System.Web;
 
 namespace ChilliCoreTemplate.Service
 {
     public static class MjmlToHtmlHelper
     {
-        internal static string Render(string html)
+        internal static async Task<string> RenderAsync(string html)
         {
             if (html.Contains("<mjml>"))
             {
                 var mjmlRenderer = new MjmlRenderer();
+                mjmlRenderer.AddHtmlAttributes();
                 var options = new MjmlOptions
                 {
                     Beautify = false,
-                    FileLoader = () => new DiskFileLoader()
+                    FileLoader = () => new DiskFileLoader(),
+                    //Applies mj-html-attributes and <mj-style inline="inline"> after rendering (only RenderAsync runs post processors)
+                    PostProcessors = [AngleSharpPostProcessor.Default]
                 };
-                var result = mjmlRenderer.Render(HttpUtility.HtmlDecode(html), options);
+                var result = await mjmlRenderer.RenderAsync(HttpUtility.HtmlDecode(html), options);
 
                 return result.Html;            
             }

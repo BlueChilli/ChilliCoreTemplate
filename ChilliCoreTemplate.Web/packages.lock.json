@@ -230,8 +230,16 @@
       },
       "AngleSharp": {
         "type": "Transitive",
-        "resolved": "1.0.7",
-        "contentHash": "jZg7lDcrXRiIC8VBluuGKOCMR9mc4CIRX5vpQJ8fcgafs6T6plOzKHhAn3lJEwXorrltd9p1WtRxxhFpRBACbg=="
+        "resolved": "1.1.2",
+        "contentHash": "aRFpAqixbuj1Vmqy2hsWPF0PJygo1SfjvmpBvVWZv6i+/u+C/L4wDdwFIzyCGUbjqr61NsZdPNPqDE8wlmG2qA=="
+      },
+      "AngleSharp.Css": {
+        "type": "Transitive",
+        "resolved": "1.0.0-beta.144",
+        "contentHash": "WfyZ1zi5o7fNPgTv0O74nmzyxt9w4tjypwpOCSoeoZDOHtgghc/JqyGHRbQh7Y9sZlJiivQhrQNtm4XAy9LHYA==",
+        "dependencies": {
+          "AngleSharp": "[1.0.0, 2.0.0)"
+        }
       },
       "AppleAuth.NET": {
         "type": "Transitive",
@@ -459,8 +467,8 @@
       },
       "HtmlPerformanceKit": {
         "type": "Transitive",
-        "resolved": "0.8.1",
-        "contentHash": "tmKeR7CGb2E0Z1MGrXfpIvctOhVCsTSlEpSiv9rHZv8JHUxxaZxzDN+IRIL/n2znTUu/xcr9i8Y8TI32JGlU9Q=="
+        "resolved": "1.0.0",
+        "contentHash": "BHePdNNOkAhDIzFh0LmrbRpmbp/2mSn4SyJggqeLmKSQJo++8mC9zFvzUo/cb/hkOwY0HYAFFWWauViVycHM9Q=="
       },
       "Humanizer.Core": {
         "type": "Transitive",
@@ -797,11 +805,20 @@
       },
       "Mjml.Net": {
         "type": "Transitive",
-        "resolved": "3.8.0",
-        "contentHash": "Jmf0ZZstNpNlM0+z2jzaQmKtj/veevGlPF5os4KlD9i7cn+enTNs5eMLk+2dr3xvw4wIHEgtMrNVNMFXvGzGTw==",
+        "resolved": "4.4.0",
+        "contentHash": "BzQUVKygIGae9AZMHQAey5IBVnG+VFTU7YxN1aoPDktkec12cdDMPP6mD1x/3nPep8bqsO+5H/locfI1wfiMxg==",
         "dependencies": {
-          "AngleSharp": "1.0.7",
-          "HtmlPerformanceKit": "0.8.1"
+          "HtmlPerformanceKit": "1.0.0"
+        }
+      },
+      "Mjml.Net.PostProcessors": {
+        "type": "Transitive",
+        "resolved": "4.4.0",
+        "contentHash": "7CGdXNvGHxXFkSHtQHvpnp82Pi/gQDuVMS+0j6Q/f/Et4Cvk82DLN2kJOhMxJzSUHpfBeGZ/LdnDxz0Rn1jDrA==",
+        "dependencies": {
+          "AngleSharp": "1.1.2",
+          "AngleSharp.Css": "1.0.0-beta.144",
+          "Mjml.Net": "4.4.0"
         }
       },
       "Mono.TextTemplating": {
@@ -922,6 +939,19 @@
         "type": "Transitive",
         "resolved": "3.2.0",
         "contentHash": "yoRA3jEJn8NM0/rQm78zuDNPA3DonNSZdsorMUj+dltc1D+/Lc5h9YXGqbEEZozMGr37lAoYkcSM/KjTVqD0ow=="
+      },
+      "Polly": {
+        "type": "Transitive",
+        "resolved": "8.7.0",
+        "contentHash": "0qR4f0OR8FeCAfLWcfwzAM7w6EmpUgwa22PgxKjcL25dEAto7sKpQQXbtxp38vVvK+V3RFkh/TeI7g/iUdoYIQ==",
+        "dependencies": {
+          "Polly.Core": "8.7.0"
+        }
+      },
+      "Polly.Core": {
+        "type": "Transitive",
+        "resolved": "8.7.0",
+        "contentHash": "BS2t+nsBer16PIebCEPNBK5fgMisADQyRCd7K+BgkMWpFmSaiYE+rVVNpFhGRqUkJmNSLmw0uCNzHHWfgml28Q=="
       },
       "QRCoder": {
         "type": "Transitive",
@@ -1194,6 +1224,7 @@
       "chillicoretemplate.models": {
         "type": "Project",
         "dependencies": {
+          "AWSSDK.Core": "[4.0.3.15, )",
           "ChilliSource.Cloud.Core": "[2.0.0-alpha0183, )",
           "ChilliSource.Cloud.Web": "[2.0.0-alpha0051, )",
           "ChilliSource.Cloud.Web.MVC": "[2.0.0-alpha0148, )",
@@ -1225,7 +1256,9 @@
           "MailKit": "[4.8.0, )",
           "Microsoft.Azure.NotificationHubs": "[4.2.0, )",
           "MiniProfiler.AspNetCore.Mvc": "[4.5.4, )",
-          "Mjml.Net": "[3.8.0, )",
+          "Mjml.Net": "[4.4.0, )",
+          "Mjml.Net.PostProcessors": "[4.4.0, )",
+          "Polly": "[8.7.0, )",
           "RestSharp.Serializers.NewtonsoftJson": "[112.1.0, )",
           "SmtpServer": "[11.0.0, )",
           "Sqids": "[3.1.0, )",

@@ -12,11 +12,15 @@ using DataTables.AspNet.Core;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Polly;
+using Polly.Retry;
 using RestSharp;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Principal;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ChilliCoreTemplate.Service.EmailAccount;
@@ -61,7 +65,7 @@ public class EmailService(IPrincipal user, DataContext context, ProjectSettings 
     {
         var email = Context.Emails.FirstOrDefault(e => e.Id == id);
         var model = _mapper.Map<EmailViewModel>(email);
-        model.Data = this._fileStorage.GetContent(email.Model).JsonDecompressToObject<EmailData>();
+        model.Data = EmailDataStorage.Read(this._fileStorage.GetContent(email.Model));
         model.Data.Attachments.ForEach(x => model.Attachments.Add(x.FileName, _fileStoragePath.GetPreSignedUrl(x.Path)));
 
         return ServiceResult<EmailViewModel>.AsSuccess(model);
@@ -142,19 +146,26 @@ public class EmailService(IPrincipal user, DataContext context, ProjectSettings 
         templateModel.Logo = email.CompanyLogo;
         EmailServiceHelpers.SetConfigProperties(templateModel, _config, _config.AdminEmail);
 
-        var html = TaskHelper.GetResultSafeSync(() => _templateViewRenderer.RenderAsync(email.Template.TemplateName, templateModel));
+        return Email_Preview_Render(email.Template, templateModel, email.From, email.ReplyTo);
+    }
 
-        html = MjmlToHtmlHelper.Render(html);
+    private ServiceResult<EmailViewModel> Email_Preview_Render(RazorTemplate template, IEmailTemplateDataModel templateModel, EmailData_Address from, EmailData_Address replyTo)
+    {
+        var html = TaskHelper.GetResultSafeSync(() => _templateViewRenderer.RenderAsync(template.TemplateName, templateModel));
+
+        html = TaskHelper.GetResultSafeSync(() => MjmlToHtmlHelper.RenderAsync(html));
 
         var data = new EmailData.Builder()
                     .To("fake@example.com")
+                    .From(from ?? _config.MailSettings.From)
+                    .ReplyTo(replyTo ?? _config.MailSettings.From)
                     .Subject(templateModel.Subject)
                     .Html(html)
                     .Build();
 
         return ServiceResult<EmailViewModel>.AsSuccess(new EmailViewModel
         {
-            TemplateName = email.Template.Id(),
+            TemplateName = template.Id(),
             Data = data
         });
     }
@@ -294,7 +305,7 @@ public class EmailQueueService(IPrincipal user, DataContext context, IBackground
         QueueMail(template, email, model, attachments, replyTo, from, bcc);
     }
 
-    public void QueueMail(RazorTemplate template, string email, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address replyTo = null, EmailData_Address from = null, List<EmailData_Address> bcc = null)
+    public void QueueMail(RazorTemplate template, string email, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address replyTo = null, EmailData_Address from = null, List<EmailData_Address> bcc = null, List<string> cc = null)
     {
         EmailServiceHelpers.SetConfigProperties(model, _config, email);
         model.IsApi = this.IsApi;
@@ -317,6 +328,7 @@ public class EmailQueueService(IPrincipal user, DataContext context, IBackground
                 .ForUser(model.UserId)
                 .ReplyTo(replyTo)
                 .From(from)
+                .Cc(cc)
                 .Bcc(bcc)
                 .Attachments(memoryAttachments)
                 .Build();
@@ -442,18 +454,34 @@ public partial class AccountService
         switch (model.Type)
         {
             case "Notification":
-                var notification = model.Message.FromJson<SnsNotification>();
-                switch (notification.NotificationType)
+                try
                 {
-                    case "Bounce":
-                        await Email_ProcessBounceNotification(notification);
+                    var notification = model.Message.FromJson<SnsNotification>();
+
+                    //Ignore events for mail sent by another identity (eg another app sharing the SES account or SNS topic)
+                    if (notification.Mail != null && !notification.Mail.ConfirmCallerIdentity(_config.AwsSes?.IAM))
                         break;
-                    case "Delivery":
-                        await Email_ProcessDeliveryNotification(notification);
-                        break;
-                    case "Complaint":
-                        await Email_ProcessComplaintNotification(notification);
-                        break;
+
+                    switch (notification.GetNotificationType())
+                    {
+                        case "Bounce":
+                            await Email_ProcessBounceNotification(notification);
+                            break;
+                        case "Delivery":
+                            await Email_ProcessDeliveryNotification(notification);
+                            break;
+                        case "Complaint":
+                            await Email_ProcessComplaintNotification(notification);
+                            break;
+                        default:
+                            Log.Error("Unknown SNS notification type: {Type}", notification.GetNotificationType());
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ex.LogException();
+                    Log.Error("Error processing SNS notification: {Message}", model.ToJson());
                 }
                 break;
             case "SubscriptionConfirmation":
@@ -462,6 +490,7 @@ public partial class AccountService
                 var result = await client.ExecuteGetAsync(request);
                 break;
             default:
+                Log.Error("Unknown SNS message type: {Type}", model.Type);
                 break;
         }
     }
@@ -497,58 +526,72 @@ public partial class AccountService
 
     private async Task Email_ProcessDeliveryNotification(SnsNotification notification)
     {
-        var messageId = notification.Mail.MessageId;
-        if (!String.IsNullOrEmpty(messageId))
+        var messageId = notification.Mail?.MessageId;
+        if (String.IsNullOrEmpty(messageId))
         {
-            foreach (var emailAddress in notification.Mail.Destination)
-            {
-                var hash = CommonLibrary.CalculateHash(messageId);
-                var email = await Context.Emails.Where(x => x.MessageIdHash == hash && x.MessageId == messageId).FirstOrDefaultAsync();
-                if (email != null) email.IsDelivered = true;
-                break;
-            }
-            await Context.SaveChangesAsync();
+            throw new Exception("SNS Delivery notification received with missing MessageId");
         }
+        var email = await FindEmailByMessageIdAsync(messageId);
+        if (email == null)
+        {
+            throw new Exception($"SNS Delivery: email record not found for MessageId {messageId}");
+        }
+        email.IsDelivered = true;
+        await Context.SaveChangesAsync();
     }
 
     private async Task Email_ProcessComplaintNotification(SnsNotification notification)
     {
-        var messageId = notification.Mail.MessageId;
-        if (!String.IsNullOrEmpty(messageId))
+        var messageId = notification.Mail?.MessageId;
+        if (String.IsNullOrEmpty(messageId))
         {
-            foreach (var emailAddress in notification.Mail.Destination)
-            {
-                var hash = CommonLibrary.CalculateHash(messageId);
-                var email = await Context.Emails
-                    .Include(x => x.User)
-                    .Where(x => x.MessageIdHash == hash && x.MessageId == messageId).FirstOrDefaultAsync();
-
-                if (email != null)
-                {
-                    var model = new ComplaintEmailModel
-                    {
-                        User = email.User == null ? null : new UserBasicModel { Id = email.UserId.Value, Email = email.User.Email, Name = email.User.FullName },
-                        Email = notification.Complaint.ComplainedRecipients.First().EmailAddress,
-                        Reason = notification.Complaint.ComplaintSubType ?? notification.Complaint.ComplaintFeedbackType
-                    };
-                    _email.QueueMail(RazorTemplates.EmailComplaint, _config.AdminEmail, new RazorTemplateDataModel<ComplaintEmailModel>(model));
-
-                    if (email.User != null)
-                    {
-                        Email_Unsubscribe(new EmailUnsubscribeModel
-                        {
-                            Id = email.TrackingId,
-                            Reason = EmailUnsubscribeReason.Other,
-                            ReasonOther = $"AWS SES - {model.Reason}"
-                        });
-
-                        await Activity_AddAsync(Context, new UserActivity { UserId = email.UserId.Value, ActivityType = ActivityType.Delete, EntityId = email.UserId.Value, EntityType = EntityType.Email, JsonData = notification.ToJson() });
-                    }
-                }
-                break;
-            }
-            await Context.SaveChangesAsync();
+            throw new Exception("SNS Complaint notification received with missing MessageId");
         }
+        var email = await FindEmailByMessageIdAsync(messageId, q => q.Include(x => x.User));
+        if (email == null)
+        {
+            throw new Exception($"SNS Complaint: email record not found for MessageId {messageId}");
+        }
+
+        var model = new ComplaintEmailModel
+        {
+            User = email.User == null ? null : new UserBasicModel { Id = email.UserId.Value, Email = email.User.Email, Name = email.User.FullName },
+            Email = notification.Complaint?.ComplainedRecipients?.FirstOrDefault()?.EmailAddress ?? email.Recipient,
+            Reason = notification.Complaint?.ComplaintSubType ?? notification.Complaint?.ComplaintFeedbackType
+        };
+        _email.QueueMail(RazorTemplates.EmailComplaint, _config.AdminEmail, new RazorTemplateDataModel<ComplaintEmailModel>(model));
+
+        if (email.User != null)
+        {
+            Email_Unsubscribe(new EmailUnsubscribeModel
+            {
+                Id = email.TrackingId,
+                Reason = EmailUnsubscribeReason.Other,
+                ReasonOther = $"AWS SES - {model.Reason}"
+            });
+
+            await Activity_AddAsync(Context, new UserActivity { UserId = email.UserId.Value, ActivityType = ActivityType.Delete, EntityId = email.UserId.Value, EntityType = EntityType.Email, JsonData = notification.ToJson() });
+        }
+        await Context.SaveChangesAsync();
+    }
+
+    // A delivery or complaint SNS notification can arrive before the send's MessageId is saved. Retry the lookup a few times so a late-committing record is still matched.
+    private static readonly ResiliencePipeline<Email> _findEmailRetryPipeline = new ResiliencePipelineBuilder<Email>()
+        .AddRetry(new RetryStrategyOptions<Email>
+        {
+            ShouldHandle = new PredicateBuilder<Email>().HandleResult(e => e == null),
+            MaxRetryAttempts = 3,
+            Delay = TimeSpan.FromMilliseconds(1000),
+            BackoffType = DelayBackoffType.Linear
+        })
+        .Build();
+
+    private async Task<Email> FindEmailByMessageIdAsync(string messageId, Func<IQueryable<Email>, IQueryable<Email>> configure = null)
+    {
+        var hash = CommonLibrary.CalculateHash(messageId);
+        IQueryable<Email> query = Context.Emails.Where(x => x.MessageIdHash == hash && x.MessageId == messageId);
+        if (configure != null) query = configure(query);
+        return await _findEmailRetryPipeline.ExecuteAsync(async ct => await query.FirstOrDefaultAsync(ct), CancellationToken.None);
     }
 
 }

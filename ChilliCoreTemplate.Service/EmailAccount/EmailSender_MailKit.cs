@@ -172,6 +172,17 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 message.To.Add(recipient);
             }
 
+            if (data.Cc != null)
+            {
+                foreach (var cc in data.Cc.Where(x => !String.IsNullOrEmpty(x)))
+                {
+                    if (!mailSettings.Quarantine.ShouldQuarantine(cc))
+                    {
+                        message.CC.Add(cc);
+                    }
+                }
+            }
+
             if (mailSettings.Bcc != null)
             {
                 message.Bcc.Add(mailSettings.Bcc.ToMailAddress());

@@ -58,6 +58,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 .Subject(subject)
                 .Attachments(queuedItem.Attachments)
                 .ReplyTo(queuedItem.ReplyTo)
+                .Cc(queuedItem.Cc)
                 .Bcc(queuedItem.Bcc)
                 .Html(message)
                 .Build();
@@ -65,6 +66,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             var result = await _emailSender.SendAsync(emailData);
             if (result.Success)
             {
+                record.MessageId = result.Result;
                 record.IsSent = true;
                 record.IsReady = true;
                 record.DateSent = DateTime.UtcNow;
