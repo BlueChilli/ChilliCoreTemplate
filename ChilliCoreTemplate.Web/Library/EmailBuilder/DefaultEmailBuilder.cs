@@ -225,7 +225,7 @@ namespace ChilliCoreTemplate.Web
 
         public string UrlTrack(ShortGuid emailId, string templateId, string url, int linkId = 0)
         {
-            return Mvc.Root.EmailAccount_EmailRedirect.Url(UrlHelper, routeValues: new { EmailId = emailId, Url = url, LinkId = linkId }, protocol: "https");
+            return Mvc.Root.EmailAccount_EmailRedirect.Url(UrlHelper, routeValues: new { EmailId = emailId, Url = url, LinkId = linkId });
         }
 
         /// <summary>

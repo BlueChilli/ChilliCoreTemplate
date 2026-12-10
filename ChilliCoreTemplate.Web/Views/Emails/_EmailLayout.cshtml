@@ -245,7 +245,7 @@
                                             @*@if (Model.CanUnsubscribe)
                                                 {
                                                     <p style="font-family:Helvetica,sans-serif;line-height:160%;color:@Model.FooterTextColor;font-size:12px;margin-top:0;margin-bottom:0;">
-                                                        <a href="@Mvc.Root.EmailAccount_EmailUnsubscribe.Url(this.Url, routeValues: new { Id = Model.TrackingId }, protocol: "https")" style="font-weight:bold;text-decoration:none;color:#8d9aa5;">Unsubscribe</a>
+                                                        <a href="@Mvc.Root.EmailAccount_EmailUnsubscribe.Url(this.Url, routeValues: new { Id = Model.TrackingId })" style="font-weight:bold;text-decoration:none;color:#8d9aa5;">Unsubscribe</a>
                                                     </p>
                                                 }*@
                                         </td>

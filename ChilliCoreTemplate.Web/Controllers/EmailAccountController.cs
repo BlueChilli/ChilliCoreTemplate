@@ -499,7 +499,7 @@ namespace ChilliCoreTemplate.Web.Controllers
             }
 
             // Don't log out a signed-in user (e.g. an admin) previewing a login link.
-            var loginUri = new Uri(Mvc.Root.EmailAccount_Login.Url(Url, protocol: Request.Scheme));
+            var loginUri = new Uri(Mvc.Root.EmailAccount_Login.Url(Url));
             if (User.Identity.IsAuthenticated && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.AbsolutePath == loginUri.AbsolutePath)
             {
                 return View("EmailRedirectDummy", url);

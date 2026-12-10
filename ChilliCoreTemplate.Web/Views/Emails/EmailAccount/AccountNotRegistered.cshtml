@@ -6,7 +6,7 @@
     Model.Title = "Your email address is not registered";
     Model.EmailPreview = "Are you sure you're using the correct email address?";
     var builder = EmailBuilder.CreateDefault(this.Html, EmailConstants.EmailOptions);
-    var loginUrl = Mvc.Root.EmailAccount_Login.Url(this.Url, protocol: "https");
+    var loginUrl = Mvc.Root.EmailAccount_Login.Url(this.Url);
     var emailSection = config.EmailTemplate;
 }
 <mj-section background-color="#FFFFFF" padding="48px 0 0 0">

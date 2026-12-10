@@ -11,7 +11,7 @@
     var data = new UserTokenModel { Email = Model.Data.Email, Token = Model.Data.Token }.ToTokenModel();
     var url = Model.Data.InviteRole.Role.Value.HasFlag(Role.User)
         ? config.ResolveUrl("~/users/acceptInvite", data)
-        : Mvc.Root.EmailAccount_Invite_Confirm.Url(this.Url, routeValues: data, protocol: "https");
+        : Mvc.Root.EmailAccount_Invite_Confirm.Url(this.Url, routeValues: data);
 
     var builder = EmailBuilder.CreateDefault(this.Html, EmailConstants.EmailOptions);
 }

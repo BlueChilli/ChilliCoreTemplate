@@ -171,6 +171,14 @@ namespace ChilliCoreTemplate.Web.Areas.Company.Controllers
         //#endregion
 
         #region Invite
+
+        private InviteRoleViewModel InviteRole() => new()
+        {
+            //Change the default invite role if needed
+            Role = Role.CompanyAdmin,
+            CompanyId = User.UserData().CompanyId
+        };
+
         public virtual ActionResult Invite()
         {
             var model = new InviteManageModel
@@ -178,12 +186,7 @@ namespace ChilliCoreTemplate.Web.Areas.Company.Controllers
                 Pending = _accountService.GetPendingInvites()
             };
 
-            model.InviteRole = new InviteRoleViewModel()
-            {
-                //Change the default invite role if needed
-                Role = Role.CompanyAdmin,
-                CompanyId = User.UserData().CompanyId
-            };
+            model.InviteRole = InviteRole();
 
             model.RoleSelectionOptions = new List<SelectListItem>()
             {
@@ -195,8 +198,9 @@ namespace ChilliCoreTemplate.Web.Areas.Company.Controllers
         }
 
         [HttpPost, ActionName("Invite")]
-        public virtual ActionResult InvitePost([FromForm] InviteEditModel model)
+        public virtual ActionResult InvitePost(InviteEditModel model)
         {
+            model.InviteRole = InviteRole();
             return this.ServiceCall(() => _accountService.Invite(model, sendEmail: true))
                 .OnSuccess(m =>
                 {

@@ -42,7 +42,7 @@ namespace ChilliCoreTemplate.Web.Api
                 TestVersion = appType.GetData<string>("TestVersion"),
                 Environment = _environment.EnvironmentName,
                 Application = _config.ProjectName,
-                EndPoint = _config.BaseUrl.Replace("http://", "https://") + "/"
+                EndPoint = _config.BaseUrl + "/"
             };
             if (_environment.IsProduction())
             {

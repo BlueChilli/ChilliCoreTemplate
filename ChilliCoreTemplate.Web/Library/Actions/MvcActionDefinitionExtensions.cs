@@ -17,9 +17,9 @@ namespace ChilliCoreTemplate.Web
 {
     public static class MvcActionDefinitionExtensions
     {
-        public static ActionResult Redirect(this IMvcActionDefinition actionResult, Controller controller, object routeValues = null, string protocol = null, string fragment = null)
+        public static ActionResult Redirect(this IMvcActionDefinition actionResult, Controller controller, object routeValues = null, string fragment = null)
         {
-            var url = actionResult.Url(controller.Url, routeValues: routeValues, protocol: protocol, fragment);
+            var url = actionResult.Url(controller.Url, routeValues: routeValues, fragment: fragment);
 
             if (controller.Request.IsAjaxRequest())
             {
@@ -43,9 +43,9 @@ namespace ChilliCoreTemplate.Web
             return Redirect(actionResult, controller);
         }
 
-        public static string Url(this IMvcActionDefinition actionResult, Controller controller, object routeValues = null, string protocol = null, string fragment = null, bool throwsNotFound = true)
+        public static string Url(this IMvcActionDefinition actionResult, Controller controller, object routeValues = null, string fragment = null, bool throwsNotFound = true)
         {
-            return actionResult.Url(controller.Url, routeValues: routeValues, protocol: protocol, fragment: fragment, throwsNotFound: throwsNotFound);
+            return actionResult.Url(controller.Url, routeValues: routeValues, fragment: fragment, throwsNotFound: throwsNotFound);
         }
 
         public static string Url(this IMvcActionDefinition actionResult, IUrlHelper urlHelper, int id)
@@ -60,7 +60,7 @@ namespace ChilliCoreTemplate.Web
             return actionResult.Url(urlHelper, routeValues);
         }
 
-        public static string Url(this IMvcActionDefinition actionResult, IUrlHelper urlHelper, object routeValues = null, string protocol = null, string fragment = null, bool throwsNotFound = true)
+        public static string Url(this IMvcActionDefinition actionResult, IUrlHelper urlHelper, object routeValues = null, string fragment = null, bool throwsNotFound = true)
         {
             if (routeValues != null)
             {
@@ -71,7 +71,7 @@ namespace ChilliCoreTemplate.Web
             {
                 RouteName = null,
                 Values = actionResult.GetRouteValueDictionary(),
-                Protocol = protocol ?? urlHelper.ActionContext.HttpContext.Request.Scheme,
+                Protocol = urlHelper.ActionContext.HttpContext.Request.Scheme,
                 Fragment = fragment
             });
 

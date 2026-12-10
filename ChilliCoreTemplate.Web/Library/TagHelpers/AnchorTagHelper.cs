@@ -44,7 +44,7 @@ public class AnchorTagHelper : TagHelper
         var route = Action.GetRouteValueDictionary();
         route = route.AddRouteValues(RouteValues);
 
-        var url = urlHelper.RouteUrl(null, route, "https", null, Fragment);
+        var url = urlHelper.RouteUrl(null, route, ViewContext.HttpContext.Request.Scheme, null, Fragment);
         output.Attributes.SetAttribute("href", url);
     }
 }

@@ -9,8 +9,10 @@ using ChilliSource.Cloud.Core.LinqMapper;
 using ChilliSource.Cloud.Web.MVC;
 using ChilliSource.Core.Extensions;
 using DataTables.AspNet.Core;
+using LazyCache;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Polly;
 using Polly.Retry;
@@ -43,20 +45,29 @@ public static  class EmailServiceHelpers
     }
 }
 
-public class EmailService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IMapper mapper, ITemplateViewRenderer templateViewRenderer, FileStoragePath fileStoragePath)
+public class EmailService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IMapper mapper, ITemplateViewRenderer templateViewRenderer, FileStoragePath fileStoragePath, IAppCache cache)
     : BaseService(user, context, config, fileStorage, environment, mapper)
 {
     private readonly ITemplateViewRenderer _templateViewRenderer = templateViewRenderer;
     private readonly FileStoragePath _fileStoragePath = fileStoragePath;
+    private readonly IAppCache _cache = cache;
 
     internal static Guid FakeTrackingId => new("D547C67A-EB4D-4EA9-AF51-077E1389FECB");
+
+    // Template ids only change when code is deployed, which clears the in-memory cache. The expiry
+    // picks up a new template whose first email is sent after the list was cached.
+    private static readonly MemoryCacheEntryOptions TemplateIdsCachePolicy = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1) };
+
+    private List<string> TemplateIds() => _cache.GetOrAdd("EmailService.TemplateIds",
+        () => Context.Emails.Select(x => x.TemplateId).Distinct().ToList().OrderBy(x => x).ToList(),
+        TemplateIdsCachePolicy);
 
     public ServiceResult<EmailListModel> List(int? userId)
     {
         var model = new EmailListModel
         {
             UserId = userId,
-            TemplateList = Context.Emails.Select(x => x.TemplateId).Distinct().ToList().OrderBy(x => x).ToList().ToSelectList()
+            TemplateList = TemplateIds().ToSelectList()
         };
         return ServiceResult<EmailListModel>.AsSuccess(model);
     }

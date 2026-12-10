@@ -94,7 +94,7 @@ namespace ChilliCoreTemplate.Web.Controllers
                         Response.Cookies.Append(MfaConfirmModel.SkipCodeKey, MfaConfirmModel.GetSkipCode(User.UserData(), _config), new CookieOptions
                         {
                             SameSite = SameSiteMode.Strict,
-                            Secure = true,
+                            Secure = Request.IsHttps,
                             Expires = DateTimeOffset.UtcNow.AddDays(_config.MfaSettings.TrustDeviceInDays.Value)
                         });
                     }
