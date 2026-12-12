@@ -17,7 +17,7 @@ namespace ChilliCoreTemplate.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -84,8 +84,7 @@ namespace ChilliCoreTemplate.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<Guid?>("ApiKey")
-                        .IsRequired()
+                    b.Property<Guid>("ApiKey")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Country")
@@ -529,16 +528,16 @@ namespace ChilliCoreTemplate.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("FirstName")
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal>("FirstNameIndex")
                         .HasPrecision(30)
                         .HasColumnType("decimal(30,0)");
 
                     b.Property<string>("FullName")
-                        .HasMaxLength(51)
-                        .HasColumnType("nvarchar(51)");
+                        .HasMaxLength(101)
+                        .HasColumnType("nvarchar(101)");
 
                     b.Property<decimal>("FullNameIndex")
                         .HasPrecision(30)
@@ -557,8 +556,8 @@ namespace ChilliCoreTemplate.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("LastName")
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal>("LastNameIndex")
                         .HasPrecision(30)
