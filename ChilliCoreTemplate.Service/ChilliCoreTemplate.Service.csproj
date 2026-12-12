@@ -20,23 +20,23 @@
 
   <ItemGroup>
     <PackageReference Include="AppleAuth.NET" Version="1.0.8" />
-    <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="AWSSDK.SimpleNotificationService" Version="4.0.0.16" />
-    <PackageReference Include="ChilliSource.Cloud.AWS" Version="2.0.0-alpha0017" />
-    <PackageReference Include="ChilliSource.Cloud.Azure" Version="2.0.0-alpha0029" />
-    <PackageReference Include="ChilliSource.Cloud.ImageSharp" Version="2.0.0-alpha0010" />
-    <PackageReference Include="DataTables.AspNet.AspNetCore2" Version="3.0.2" />
+    <PackageReference Include="ChilliSource.Cloud.AWS" Version="2.0.0-alpha0018" />
+    <PackageReference Include="ChilliSource.Cloud.Azure" Version="2.0.0-alpha0016" />
+    <PackageReference Include="ChilliSource.Cloud.ImageSharp" Version="2.0.1-alpha0001" />
+    <PackageReference Include="DataTables.AspNet.AspNetCore2" Version="4.0.0" />
     <PackageReference Include="FirebaseAdmin" Version="3.1.0" />
     <PackageReference Include="GoogleAuthenticator" Version="3.2.0" />
     <PackageReference Include="LazyCache" Version="2.4.0" />
-    <PackageReference Include="LazyCache.AspNetCore" Version="2.4.0" />    
-	<PackageReference Include="MailKit" Version="4.8.0" />
+    <PackageReference Include="LazyCache.AspNetCore" Version="2.4.0" />
+    <PackageReference Include="Mapster" Version="10.0.14" />
+	<PackageReference Include="MailKit" Version="4.18.2" />
 	<PackageReference Include="SmtpServer" Version="11.0.0" />
 	<PackageReference Include="Microsoft.Azure.NotificationHubs" Version="4.2.0" />
     <PackageReference Include="AsyncEnumerator" Version="4.0.2" />
     <PackageReference Include="MiniProfiler.AspNetCore.Mvc" Version="4.5.4" />
-    <PackageReference Include="Mjml.Net" Version="4.4.0" />
-    <PackageReference Include="Mjml.Net.PostProcessors" Version="4.4.0" />
+    <PackageReference Include="Mjml.Net" Version="4.15.0" />
+    <PackageReference Include="Mjml.Net.PostProcessors" Version="4.15.0" />
     <PackageReference Include="Polly" Version="8.7.0" />
     <PackageReference Include="RestSharp.Serializers.NewtonsoftJson" Version="112.1.0" />
     <PackageReference Include="Sqids" Version="3.1.0" />

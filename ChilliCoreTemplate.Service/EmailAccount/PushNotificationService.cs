@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using ChilliCoreTemplate.Data;
+﻿using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models.Api;
 using ChilliCoreTemplate.Models.EmailAccount;
@@ -16,7 +15,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount;
 
 public class PushNotificationService : BaseService
 {
-    public PushNotificationService(IPrincipal user, DataContext context, Models.ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IMapper mapper) : base(user, context, config, fileStorage, environment, mapper)
+    public PushNotificationService(IPrincipal user, DataContext context, Models.ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment) : base(user, context, config, fileStorage, environment)
     {
     }
 

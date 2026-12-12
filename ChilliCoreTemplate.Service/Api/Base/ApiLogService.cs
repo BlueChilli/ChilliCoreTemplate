@@ -1,6 +1,7 @@
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.Api;
+using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Core.Distributed;
 using ChilliSource.Cloud.Core.LinqMapper;
 using ChilliSource.Core.Extensions;

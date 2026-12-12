@@ -1,6 +1,6 @@
 using AppleAuth;
 using AppleAuth.TokenObjects;
-using AutoMapper;
+using Mapster;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
@@ -21,22 +21,22 @@ using System.Threading.Tasks;
 
 namespace ChilliCoreTemplate.Service.EmailAccount
 {
-    public class AccountOAuthServiceAutoMapperConfig : Profile
+    public class AccountOAuthServiceMappingConfig : IRegister
     {
-        public AccountOAuthServiceAutoMapperConfig()
+        public void Register(TypeAdapterConfig config)
         {
-            CreateMap<OAuthUserModel, RegistrationViewModel>()
-                .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.Roles, opt => opt.MapFrom(src => Role.User));
-            CreateMap<OAuthGoogleUserModel, OAuthUserModel>();
-            CreateMap<OAuthFacebookUserModel, OAuthUserModel>()
-                .ForMember(dest => dest.ProfilePhotoUrl, opt => opt.MapFrom(src => src.Picture == null ? null : src.Picture.Data.Url));
-            CreateMap<AppleAuth.TokenObjects.UserInformation, OAuthUserModel>()
-                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.UserID))
-                .ForMember(dest => dest.EmailIsVerified, opt => opt.MapFrom(src => src.EmailVerified));
-            CreateMap<OAuthAppleUserModel, OAuthUserModel>()
-                .ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.Name.FirstName))
-                .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.Name.LastName));
+            config.NewConfig<OAuthUserModel, RegistrationViewModel>()
+                .Ignore(dest => dest.Id)
+                .Map(dest => dest.Roles, src => Role.User);
+            config.NewConfig<OAuthGoogleUserModel, OAuthUserModel>();
+            config.NewConfig<OAuthFacebookUserModel, OAuthUserModel>()
+                .Map(dest => dest.ProfilePhotoUrl, src => src.Picture != null && src.Picture.Data != null ? src.Picture.Data.Url : null);
+            config.NewConfig<AppleAuth.TokenObjects.UserInformation, OAuthUserModel>()
+                .Map(dest => dest.Id, src => src.UserID)
+                .Map(dest => dest.EmailIsVerified, src => src.EmailVerified);
+            config.NewConfig<OAuthAppleUserModel, OAuthUserModel>()
+                .Map(dest => dest.FirstName, src => src.Name != null ? src.Name.FirstName : null)
+                .Map(dest => dest.LastName, src => src.Name != null ? src.Name.LastName : null);
         }
     }
 
@@ -127,7 +127,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 if (existingUser == null)
                 {
                     if (!oAuthConfig.AutoSignInUp && mode == OAuthMode.Login) return ServiceResult<User>.AsError("ACCOUNT_NOTREGISTERED_ERROR", $"Account with email address {oAuthUser.Email} is not registered.");
-                    var registerModel = _mapper.Map<RegistrationViewModel>(oAuthUser);
+                    var registerModel = oAuthUser.Adapt<RegistrationViewModel>();
                     registerModel.Roles = role;
                     registerModel.CompanyName = companyName;
                     var newUserRequest = Create(registerModel, sendEmail: !oAuthUser.EmailIsVerified);
@@ -225,7 +225,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             var userResult = await client.ExecuteAsync<OAuthGoogleUserModel>(userRequest);
             if (!userResult.IsSuccessful) return ServiceResult<OAuthUserModel>.AsError(userResult.GetError());
 
-            var user = _mapper.Map<OAuthUserModel>(userResult.Data);
+            var user = userResult.Data.Adapt<OAuthUserModel>();
             user.Token = token;
             return ServiceResult<OAuthUserModel>.AsSuccess(user);
         }
@@ -261,7 +261,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 _ = client.ExecuteAsync(deleteRequest);
             }
 
-            var user = _mapper.Map<OAuthUserModel>(userResult.Data);
+            var user = userResult.Data.Adapt<OAuthUserModel>();
             user.Token = token;
             return ServiceResult<OAuthUserModel>.AsSuccess(user);
         }
@@ -273,13 +273,13 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 var provider = new AppleAuthProvider(platform == Platform.IOS ? oAuthConfig.AppBundleId : oAuthConfig.ClientId, oAuthConfig.ClientJWT.Issuer, oAuthConfig.ClientJWT.KeyId, OAuth_Url_Redirect, null);
                 var result = await provider.GetAuthorizationToken(code, oAuthConfig.ClientJWT.Key);
 
-                var user = _mapper.Map<OAuthUserModel>(result.UserInformation);
+                var user = result.UserInformation.Adapt<OAuthUserModel>();
                 user.Token = result.RefreshToken;
 
                 if (!String.IsNullOrEmpty(userInfo))
                 {
                     var info = userInfo.FromJson<OAuthAppleUserModel>();
-                    _mapper.Map(info, user);
+                    info.Adapt(user);
                 }
                 return ServiceResult<OAuthUserModel>.AsSuccess(user);
             }

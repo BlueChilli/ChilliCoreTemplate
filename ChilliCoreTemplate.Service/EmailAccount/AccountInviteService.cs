@@ -7,6 +7,7 @@ using ChilliSource.Cloud.Web;
 using ChilliSource.Core.Extensions;
 using CsvHelper;
 using Microsoft.EntityFrameworkCore;
+using Mapster;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -28,7 +29,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
         public ServiceResult<AccountViewModel> Invite(InviteEditModel model, bool sendEmail, bool isReInvite = false)
         {
-            var createModel = _mapper.Map<UserCreateModel>(model);
+            var createModel = model.Adapt<UserCreateModel>();
             createModel.IsReinvite = isReInvite;
 
             var createAccountRequest = Create(createModel);
@@ -49,7 +50,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                     _email.QueueMail(RazorTemplates.InviteUser, account.Email, new RazorTemplateDataModel<InviteEditModel> { Data = model });
                 }
 
-                return ServiceResult<AccountViewModel>.AsSuccess(_mapper.Map<AccountViewModel>(account));
+                return ServiceResult<AccountViewModel>.AsSuccess(account.Adapt<AccountViewModel>());
             }
             else
             {
@@ -60,7 +61,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         public ServiceResult Invite_Resend(UserTokenModel model)
         {
             var user = GetAccountByEmail(model.Email, includeDeleted: true);
-            var inviteModel = _mapper.Map<InviteEditModel>(user);
+            var inviteModel = user.Adapt<InviteEditModel>();
             return ServiceResult.CopyFrom(Invite(inviteModel, sendEmail: true));
         }
 
@@ -68,7 +69,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         {
             var account = GetAccount(id, visibleUsers: true);
             if (account == null) return ServiceResult<AccountViewModel>.AsError("User not found");
-            var model = _mapper.Map<InviteEditModel>(account);
+            var model = account.Adapt<InviteEditModel>();
             return Invite(model, sendEmail: true, isReInvite: true);
         }
 
@@ -124,7 +125,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                     {
                         if (user.Role == Role.Administrator) continue;
 
-                        var inviteModel = _mapper.Map<InviteEditModel>(user);
+                        var inviteModel = user.Adapt<InviteEditModel>();
                         //inviteModel.CompanyId = Context.Companies.FirstOrDefault(c => c.Name == user.CompanyName)?.Id;
                         //if (inviteModel.CompanyId == null) continue;
 

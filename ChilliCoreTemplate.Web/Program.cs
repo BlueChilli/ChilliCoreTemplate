@@ -3,6 +3,7 @@ using ChilliCoreTemplate.Web.Serilog;
 using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Web;
 using ChilliSource.Cloud.Web.MVC;
+using Mapster;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,7 +39,6 @@ namespace ChilliCoreTemplate.Web
                 var coreHostingEnvironment = host.Services.GetRequiredService<CoreHostingEnvironment>();
                 var taskConfig = host.Services.GetRequiredService<TaskConfig>();
 
-                CoreDbProviderFactories.RegisterFactory("System.Data.SqlClient", () => System.Data.SqlClient.SqlClientFactory.Instance);
                 GlobalConfiguration.Instance.SetHostingEnvironment(coreHostingEnvironment);
                 GlobalConfiguration.Instance.SetMimeMapping(new WebMimeMapping());
                 GlobalConfiguration.Instance.SetLogger(Log.Logger);
@@ -47,6 +47,10 @@ namespace ChilliCoreTemplate.Web
                 TemplateOptions.DefaultFieldTemplateOptions = () => new FieldTemplateOptions();
                 ServiceCallerOptions.ViewNamingConvention = ViewNamingConvention.ControllerPrefix;  //Allow to override this per controller
 
+                TypeAdapterConfig.GlobalSettings.Scan(
+                    Assembly.GetExecutingAssembly(),
+                    typeof(BaseService).Assembly
+                );
                 LinqMappers.Configure(host.Services);
                 DatabaseInitialization.Initialize(host.Services);
 

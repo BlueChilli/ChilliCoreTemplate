@@ -1,4 +1,4 @@
-using AutoMapper;
+using Mapster;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
@@ -8,6 +8,7 @@ using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Core.LinqMapper;
 using ChilliSource.Cloud.Web;
 using ChilliSource.Cloud.Web.MVC;
+using ChilliSource.Core.Extensions;
 using DataTables.AspNet.Core;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -24,8 +25,8 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         private readonly StripeService _stripe;
         private readonly StripeHelperService _stripeHelperService;
 
-        public CompanyService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IMapper mapper,
-            AccountService accountService, StripeService stripeService, StripeHelperService stripeHelperService) : base(user, context, config, fileStorage, environment, mapper)
+        public CompanyService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment,
+            AccountService accountService, StripeService stripeService, StripeHelperService stripeHelperService) : base(user, context, config, fileStorage, environment)
         {
             _accountService = accountService;
             _stripe = stripeService;
@@ -115,7 +116,8 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 return ServiceResult<CompanyEditModel>.AsError($"Company '{model.Name}' already exists.");
 
             var isNew = record.Id == 0;
-            _mapper.Map(model, record, opts => opts.Items["IsAdmin"] = IsAdmin);
+            model.Adapt(record);
+            if (IsAdmin) record.Notes = model.Notes;
 
             if (model.LogoFile != null)
                 record.LogoPath = this._fileStorage.Save(new StorageCommand() { Folder = "Company" }.SetHttpPostedFileSource(model.LogoFile));
@@ -148,7 +150,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             if (hasDuplicate)
                 return ServiceResult.AsError($"Company '{model.Name}' already exists.");
 
-            _mapper.Map(model, record, opts => opts.Items["IsAdmin"] = IsAdmin);
+            model.Adapt(record);
 
             if (model.LogoFile != null)
                 record.LogoPath = this._fileStorage.Save(new StorageCommand() { Folder = "Company" }.SetHttpPostedFileSource(model.LogoFile));
@@ -319,7 +321,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                         data.DeletedById = null;
                     }
                     Context.SaveChanges();
-                    return ServiceResult<CompanyViewModel>.AsSuccess(_mapper.Map<CompanyViewModel>(data));
+                    return ServiceResult<CompanyViewModel>.AsSuccess(data.Adapt<CompanyViewModel>());
                 }
                 else
                 {
@@ -358,7 +360,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
                 if (!String.IsNullOrEmpty(company.StripeId)) _stripe.Customer_Delete(company.StripeId);
 
-                return ServiceResult<CompanyViewModel>.AsSuccess(_mapper.Map<CompanyViewModel>(company));
+                return ServiceResult<CompanyViewModel>.AsSuccess(company.Adapt<CompanyViewModel>());
             }
 
             return ServiceResult<CompanyViewModel>.AsError("Company not found");
@@ -524,6 +526,36 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             //}
 
             return ServiceResult.AsSuccess();
+        }
+    }
+
+    public class CompanyServiceMappingConfig : IRegister
+    {
+        public void Register(TypeAdapterConfig config)
+        {
+            //The ExternalId setter computes it
+            config.ForDestinationType<Company>()
+                .Ignore(dest => dest.ExternalIdHash);
+
+            //Notes are only saved for an admin: CompanyService.Edit copies them
+            config.NewConfig<CompanyEditModel, Company>()
+                .Map(dest => dest.CreatedAt, src => DateTime.UtcNow)
+                .IgnoreIf((src, dest) => src.Id != 0, dest => dest.CreatedAt)
+                .Map(dest => dest.UpdatedAt, src => DateTime.UtcNow)
+                .Map(dest => dest.Guid, src => Guid.NewGuid())
+                .IgnoreIf((src, dest) => src.Id != 0, dest => dest.Guid)
+                .Ignore(dest => dest.LogoPath, dest => dest.Notes)
+                .Map(dest => dest.Country, src => src.Country == null ? null : src.Country.Value.GetDescription())
+                .Map(dest => dest.Region, src => src.Country == null ? null : src.Country.Value.ToString())
+                .Map(dest => dest.Address, src => src.IsManualAddress ? src.AddressFormatted() : src.Address);
+
+            config.NewConfig<Company, CompanyViewModel>()
+                .Map(dest => dest.MasterCompany, src => src.MasterCompany != null ? src.MasterCompany.Name : null);
+
+            config.NewConfig<CompanySettingsModel, Company>()
+                .Map(dest => dest.UpdatedAt, src => DateTime.UtcNow)
+                .Ignore(dest => dest.LogoPath)
+                .Map(dest => dest.IsSetup, src => true);
         }
     }
 }

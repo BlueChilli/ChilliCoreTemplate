@@ -35,7 +35,7 @@ public class AccountInviteTests : IDisposable
 
     private string InviteToken(int userId) => _h.Reload(userId).Tokens.Single(t => t.Type == UserTokenType.Invite).Token.ToShortGuid().ToString();
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Invite_NewEmail_CreatesAnInvitedUserAndSendsTheInvite()
     {
         var result = _admin.Invite(Invite("new@example.com"), sendEmail: true);
@@ -67,7 +67,7 @@ public class AccountInviteTests : IDisposable
         Assert.False(_h.Email.WasSent(RazorTemplates.InviteUser, "active@example.com"));
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Invite_Confirm_ValidToken_SetsThePasswordAndActivates()
     {
         var invited = _admin.Invite(Invite("new@example.com"), sendEmail: false).Result;
@@ -97,7 +97,7 @@ public class AccountInviteTests : IDisposable
         Assert.Equal("Your invitation has been cancelled.", result.Error);
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Invite_Confirm_Validate_ChecksTheAccountAndToken()
     {
         var invited = _admin.Invite(Invite("new@example.com"), sendEmail: false).Result;
@@ -115,7 +115,7 @@ public class AccountInviteTests : IDisposable
         Assert.Equal("Invitation not found for nobody@example.com", unknown.Error);
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void GetPendingInvites_ListsOnlyInvitedUsers()
     {
         _admin.Invite(Invite("pending@example.com"), sendEmail: false);

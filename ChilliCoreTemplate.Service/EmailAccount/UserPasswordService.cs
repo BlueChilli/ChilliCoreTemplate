@@ -3,6 +3,7 @@ using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.EmailAccount;
+using Mapster;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,7 +53,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
                 Activity_Add(new UserActivity { UserId = user.Id, ActivityType = ActivityType.Update, EntityId = user.Id, EntityType = EntityType.Password });
 
-                if (sendEmail && user.Status != UserStatus.Anonymous) _email.QueueMail(RazorTemplates.PasswordChanged, user.Email, new RazorTemplateDataModel<AccountViewModel> { Data = _mapper.Map<AccountViewModel>(user) });
+                if (sendEmail && user.Status != UserStatus.Anonymous) _email.QueueMail(RazorTemplates.PasswordChanged, user.Email, new RazorTemplateDataModel<AccountViewModel> { Data = user.Adapt<AccountViewModel>() });
             }
 
             return ServiceResult.AsSuccess();

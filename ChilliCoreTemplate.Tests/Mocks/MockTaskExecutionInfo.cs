@@ -17,5 +17,7 @@ public class MockTaskExecutionInfo : ITaskExecutionInfoAsync
 
     public CancellationToken CancellationToken => CancellationToken.None;
 
+    public TaskRunInfo Run => null;
+
     public void SendAliveSignal() => Interlocked.Increment(ref _aliveSignalCount);
 }

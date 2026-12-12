@@ -1,5 +1,6 @@
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Service;
+using Mapster;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -32,7 +33,7 @@ public class SqliteDatabaseFixture
 
     private static readonly Lazy<bool> _linqMappers = new(() =>
     {
-        LinqMappers.Configure(null, null);
+        LinqMappers.Configure((FileStoragePath)null);
         return true;
     });
 
@@ -41,4 +42,16 @@ public class SqliteDatabaseFixture
     /// twice, so configure it at most once per test run - whichever test class gets there first.
     /// </summary>
     public static void ConfigureLinqMappers() => _ = _linqMappers.Value;
+
+    private static readonly Lazy<bool> _mapster = new(() =>
+    {
+        TypeAdapterConfig.GlobalSettings.Scan(typeof(BaseService).Assembly);
+        return true;
+    });
+
+    /// <summary>
+    /// Loads the service assembly's Mapster maps into the global config, as Program does. The config is process-wide,
+    /// so scan it once per test run, before any test maps.
+    /// </summary>
+    public static void ConfigureMapster() => _ = _mapster.Value;
 }

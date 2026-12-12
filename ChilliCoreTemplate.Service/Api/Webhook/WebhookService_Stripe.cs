@@ -1,7 +1,6 @@
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.Stripe;
-using AutoMapper;
 using ChilliSource.Cloud.Core;
 using Humanizer;
 using Microsoft.AspNetCore.Hosting;
@@ -349,7 +348,7 @@ partial class WebhookService
         //if (company == null) return ServiceResult.AsError($"Company not found for {model.CustomerId}: {stripeEvent.Id}");
 
         //var admin = _accountService.GetCompanyAdmin(company.Id);
-        //var emailModel = _mapper.Map<AccountViewModel>(admin);
+        //var emailModel = admin.Adapt<AccountViewModel>();
 
         //var bcc = _env.IsProduction() ? new EmailData_Address(_config.AdminEmail) : null;
         //_email.QueueMail(

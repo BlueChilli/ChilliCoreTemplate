@@ -3,6 +3,7 @@ using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.EmailAccount;
+using Mapster;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -78,7 +79,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
             if (!accountResult.Success) return ServiceResult<AccountViewModel>.AsError(accountResult.Error);
 
-            return ServiceResult<AccountViewModel>.AsSuccess(_mapper.Map<AccountViewModel>(accountResult.Result));
+            return ServiceResult<AccountViewModel>.AsSuccess(accountResult.Result.Adapt<AccountViewModel>());
         }
 
         internal ServiceResult<User> User_GetAccountByEmailToken(UserTokenModel model, bool includeDeleted = false)

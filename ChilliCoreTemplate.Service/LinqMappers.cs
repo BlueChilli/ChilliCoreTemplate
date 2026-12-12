@@ -1,4 +1,3 @@
-using AutoMapper;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.Admin;
@@ -21,16 +20,15 @@ namespace ChilliCoreTemplate.Service
         public static void Configure(IServiceProvider serviceProvider)
         {
             var _storagePath = serviceProvider.GetRequiredService<FileStoragePath>();
-            var _mapper = serviceProvider.GetRequiredService<IMapper>();
 
-            Configure(_storagePath, _mapper);
+            Configure(_storagePath);
         }
 
         /// <summary>
         /// Registers the maps without a service provider, so tests can configure LinqMapper without DI.
         /// LinqMapper is a process-wide registry that throws on a duplicate map, so call this once per process.
         /// </summary>
-        public static void Configure(FileStoragePath _storagePath, IMapper _mapper)
+        public static void Configure(FileStoragePath _storagePath)
         {
             LinqMapper.AllowNullPropertyProjection(p => !IsComplexType(p.PropertyType));
 

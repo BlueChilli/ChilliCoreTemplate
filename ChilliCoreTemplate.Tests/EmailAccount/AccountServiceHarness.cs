@@ -1,4 +1,3 @@
-using AutoMapper;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
@@ -28,15 +27,8 @@ public sealed class AccountServiceHarness : IDisposable
 {
     public const string Password = "Correct-horse-1";
 
-    /// <summary>
-    /// AutoMapper flattens User.FirstNameIndex (and the other *Index members) from the .NET 9+ Enumerable.Index()
-    /// extension on FirstName, so maps into User throw. Remove the skips when the maps move to Mapster.
-    /// </summary>
-    public const string SkipUntilMapster = "Maps into User throw on .NET 10 until they move to Mapster";
-
     public DataContext Context { get; }
     public ProjectSettings Config { get; }
-    public IMapper Mapper { get; }
     public RecordingEmailQueue Email { get; }
     public Mock<IBackgroundTaskQueue> SmsQueue { get; } = new();
     public Mock<IFileStorage> FileStorage { get; } = new();
@@ -47,6 +39,7 @@ public sealed class AccountServiceHarness : IDisposable
     public AccountServiceHarness(Dictionary<string, string> settings = null)
     {
         SqliteDatabaseFixture.ConfigureLinqMappers();
+        SqliteDatabaseFixture.ConfigureMapster();
 
         _options = new SqliteDatabaseFixture().SetupInMemoryDatabase().Options;
         Context = new DataContext(_options);
@@ -63,7 +56,6 @@ public sealed class AccountServiceHarness : IDisposable
         foreach (var setting in settings ?? []) values[setting.Key] = setting.Value;
         Config = new ProjectSettings(new ConfigurationBuilder().AddInMemoryCollection(values).Build());
 
-        Mapper = new Mapper(new MapperConfiguration(cfg => cfg.AddMaps(typeof(AutoMapperConfiguration).Assembly)));
         Email = new RecordingEmailQueue(Context, Config);
 
         // CreateNewAccountRoles saves a new company in its own scope.
@@ -76,11 +68,11 @@ public sealed class AccountServiceHarness : IDisposable
     public AccountService Service(IPrincipal user = null)
     {
         var session = new UserSessionService(Context, new CachingService(), Config,
-            new UserKeyHelper(new EphemeralDataProtectionProvider(), Config), Mapper);
+            new UserKeyHelper(new EphemeralDataProtectionProvider(), Config));
         var sms = new SmsService(user, Context, Config, SmsQueue.Object);
 
         return new AccountService(user, Context, session, sms, _serviceProvider, FileStorage.Object,
-            templateViewRenderer: null, Config, Email, fileStoragePath: null, Mapper);
+            templateViewRenderer: null, Config, Email, fileStoragePath: null);
     }
 
     /// <summary>The principal a login as this user would produce.</summary>

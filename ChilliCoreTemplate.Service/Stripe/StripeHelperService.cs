@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using Mapster;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
@@ -22,7 +22,7 @@ public class StripeHelperService : BaseService
     private readonly EmailAccount.EmailQueueService _email;
     private readonly StripeService _stripe;
 
-    public StripeHelperService(EmailAccount.AccountService accountService, EmailAccount.EmailQueueService email, StripeService stripe, IPrincipal user, DataContext context, ProjectSettings config, IFileStorage storage, IWebHostEnvironment environment, IMapper mapper) : base(user, context, config, storage, environment, mapper)
+    public StripeHelperService(EmailAccount.AccountService accountService, EmailAccount.EmailQueueService email, StripeService stripe, IPrincipal user, DataContext context, ProjectSettings config, IFileStorage storage, IWebHostEnvironment environment) : base(user, context, config, storage, environment)
     {
         _accountService = accountService;
         _email = email;
@@ -107,7 +107,7 @@ public class StripeHelperService : BaseService
 
     private ServiceResult<Customer> Stripe_UpdateOrCreate(User user, string token = null, string coupon = null, string accountId = null)
     {
-        var model = _mapper.Map<StripeCustomerEditModel>(user);
+        var model = user.Adapt<StripeCustomerEditModel>();
         model.Token = token;
         var customerRequest = _stripe.Customer_AddOrUpdate(model, accountId);
         if (!customerRequest.Success) return ServiceResult<Customer>.CopyFrom(customerRequest);
@@ -235,4 +235,15 @@ public class StripeHelperService : BaseService
         return ServiceResult<string>.AsSuccess(linkRequest.Result.Url);
     }
 
+}
+
+public class StripeHelperServiceMappingConfig : IRegister
+{
+    public void Register(TypeAdapterConfig config)
+    {
+        config.NewConfig<User, StripeCustomerEditModel>()
+            .Map(dest => dest.Id, src => src.StripeId)
+            .Map(dest => dest.Name, src => src.FullName)
+            .Map(dest => dest.Metadata, src => new Dictionary<string, string> { { "UserId", src.Id.ToString() } });
+    }
 }

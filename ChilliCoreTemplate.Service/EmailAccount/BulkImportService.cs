@@ -2,9 +2,9 @@ using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
 using ChilliCoreTemplate.Models.EmailAccount;
-using AutoMapper;
 using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Core.Distributed;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -21,13 +21,14 @@ using ChilliSource.Cloud.Core.Compression;
 
 namespace ChilliCoreTemplate.Service.EmailAccount
 {
-    public class BulkImportServiceAutoMapperConfig : Profile
+    public class BulkImportServiceMappingConfig : IRegister
     {
-        public BulkImportServiceAutoMapperConfig()
+        public void Register(TypeAdapterConfig config)
         {
-            CreateMap<BulkImport, BulkImportViewModel>()
-                .ForMember(dest => dest.StartedOn, opt => opt.MapFrom((src, dest, destMember, ctx) => src.StartedOn == null ? null : src.StartedOn.Value.ToTimezone((string)ctx.Items["Timezone"]).ToNullable<DateTime>()))
-                .ForMember(dest => dest.FinishedOn, opt => opt.MapFrom((src, dest, destMember, ctx) => src.FinishedOn == null ? null : src.FinishedOn.Value.ToTimezone((string)ctx.Items["Timezone"]).ToNullable<DateTime>()));
+            //StartedOn and FinishedOn stay in UTC: List converts them to the timezone it is given
+            config.NewConfig<BulkImport, BulkImportViewModel>()
+                .Map(dest => dest.CompanyName, src => src.Company != null ? src.Company.Name : null)
+                .Map(dest => dest.CompanyTimezone, src => src.Company != null ? src.Company.Timezone : null);
         }
     }
 
@@ -36,8 +37,8 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         public const string Folder = "BulkImport";
         private readonly IServiceScopeFactory _scopeFactory;
 
-        public BulkImportService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IServiceScopeFactory scopeFactory, IMapper mapper)
-            : base(user, context, config, fileStorage, environment, mapper)
+        public BulkImportService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IServiceScopeFactory scopeFactory)
+            : base(user, context, config, fileStorage, environment)
         {
             _scopeFactory = scopeFactory;
         }
@@ -98,7 +99,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             return ServiceResult<MemoryStream>.AsSuccess(memoryStream);
         }
 
-        public static List<BulkImportViewModel> List(DataContext context, IMapper mapper, BulkImportType type, int? companyId = null, string timezone = Constants.DefaultTimezone)
+        public static List<BulkImportViewModel> List(DataContext context, BulkImportType type, int? companyId = null, string timezone = Constants.DefaultTimezone)
         {
             var oneWeekAgo = DateTime.UtcNow.AddDays(-7);
 
@@ -107,10 +108,19 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
             if (companyId.HasValue) query = query.Where(x => x.CompanyId == companyId.Value);
 
-            return mapper.Map<List<BulkImportViewModel>>(query
+            var list = query
                 .Where(x => x.Type == type && (x.StartedOn == null || x.StartedOn > oneWeekAgo))
                 .OrderByDescending(x => x.StartedOn == null ? DateTime.MaxValue : x.StartedOn)
-                .ToList(), opt => opt.Items["Timezone"] = timezone);
+                .ToList()
+                .Adapt<List<BulkImportViewModel>>();
+
+            foreach (var item in list)
+            {
+                if (item.StartedOn.HasValue) item.StartedOn = item.StartedOn.Value.ToTimezone(timezone);
+                if (item.FinishedOn.HasValue) item.FinishedOn = item.FinishedOn.Value.ToTimezone(timezone);
+            }
+
+            return list;
         }
 
         public async Task Execute(ITaskExecutionInfo executionInfo)

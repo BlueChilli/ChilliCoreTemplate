@@ -1,4 +1,4 @@
-using AutoMapper;
+using Mapster;
 using ChilliSource.Core.Extensions;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models.EmailAccount;
@@ -23,17 +23,15 @@ namespace ChilliCoreTemplate.Service.EmailAccount
     {
         private readonly IAppCache _cache;
         private readonly UserKeyHelper _userKeyHelper;
-        private readonly IMapper _mapper;
         private readonly DataContext Context;
         private readonly ProjectSettings _config;
 
-        public UserSessionService(DataContext context, IAppCache cache, ProjectSettings config, UserKeyHelper userKeyHelper, IMapper mapper)
+        public UserSessionService(DataContext context, IAppCache cache, ProjectSettings config, UserKeyHelper userKeyHelper)
         {
             Context = context;
             _cache = cache;
             _config = config;
             _userKeyHelper = userKeyHelper;
-            _mapper = mapper;
         }
 
         private void SetUserSession(UserSession session, UserData userData, DateTime expiresOn)
@@ -56,7 +54,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
             if (admin != null)
             {
-                return _mapper.Map<UserData>(admin);
+                return admin.Adapt<UserData>();
             }
 
             return null;
@@ -76,7 +74,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
         internal UserData MapUserData(User user, int? userDeviceId)
         {
-            var userData = _mapper.Map<UserData>(user, opts => opts.Items["DataContext"] = Context);
+            var userData = user.Adapt<UserData>();
             userData.UserDeviceId = userDeviceId;
             return userData;
         }
@@ -230,7 +228,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                     var impersonation = isAsync ? await impersonationQuery.FirstOrDefaultAsync(cancellationToken)
                                                 : impersonationQuery.FirstOrDefault();
 
-                    var impersonationData = _mapper.Map<UserData>(impersonation);
+                    var impersonationData = impersonation.Adapt<UserData>();
                     impersonationData.IsMfaVerified = session.IsMfaVerified;
                     impersonationPointer.ImpersonatedBy(impersonationData);
                     impersonationPointer = impersonationPointer.Impersonator;

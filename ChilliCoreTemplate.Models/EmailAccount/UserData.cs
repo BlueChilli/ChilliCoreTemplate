@@ -1,4 +1,3 @@
-using AutoMapper;
 using ChilliCoreTemplate.Models.Api;
 using ChilliSource.Core.Extensions;
 using System;
@@ -95,12 +94,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
             }
         }
 
-        public void RemoveImpersonation(IMapper mapper)
+        /// <summary>The session data to restore when impersonation stops: a copy of the impersonator, or this when not impersonated.</summary>
+        public UserData RemoveImpersonation()
         {
-            var impersonator = this.Impersonator;
-            if (impersonator == null)
-                return;
-            mapper.Map<UserData, UserData>(impersonator.Clone(), this);
+            return this.Impersonator == null ? this : this.Impersonator.Clone();
         }
 
         public bool CanImpersonate(AccountViewModel target)

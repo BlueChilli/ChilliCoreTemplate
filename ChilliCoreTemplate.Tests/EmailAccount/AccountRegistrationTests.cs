@@ -27,7 +27,7 @@ public class AccountRegistrationTests : IDisposable
         CompanyName = companyName,
     };
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Create_NewEmail_RegistersUserWithPasswordAndSendsWelcomeEmail()
     {
         var result = _h.Service().Create(Registration("new@example.com"));
@@ -55,7 +55,7 @@ public class AccountRegistrationTests : IDisposable
         Assert.False(_h.Email.WasSent(RazorTemplates.WelcomeEmail, "taken@example.com"));
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Create_EmailOfDeletedAccount_ReusesTheAccount()
     {
         var deleted = _h.AddUser("back@example.com", status: UserStatus.Deleted, password: "Old-password-1");
@@ -69,7 +69,7 @@ public class AccountRegistrationTests : IDisposable
         Assert.True(user.ConfirmPassword(AccountServiceHarness.Password, _h.Config.ProjectId.Value));
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Create_OneTimePasswordConfirmation_SendsCodeInsteadOfWelcomeEmail()
     {
         using var h = new AccountServiceHarness(new Dictionary<string, string>
@@ -87,7 +87,7 @@ public class AccountRegistrationTests : IDisposable
         Assert.False(h.Email.WasSent(RazorTemplates.WelcomeEmail, "otp@example.com"));
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Create_CompanyRoleWithCompanyName_CreatesTheCompany()
     {
         var result = _h.Service().Create(Registration("owner@example.com", Role.CompanyAdmin, companyName: "New Co"));
@@ -100,7 +100,7 @@ public class AccountRegistrationTests : IDisposable
         Assert.Equal(company.Id, role.CompanyId);
     }
 
-    [Fact(Skip = AccountServiceHarness.SkipUntilMapster)]
+    [Fact]
     public void Create_CompanyRoleWithoutCompany_Fails()
     {
         var result = _h.Service().Create(Registration("nocompany@example.com", Role.CompanyUser));

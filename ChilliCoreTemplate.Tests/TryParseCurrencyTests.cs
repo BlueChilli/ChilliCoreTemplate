@@ -1,4 +1,4 @@
-using ChilliCoreTemplate.Models;
+using ChilliSource.Core.Extensions;
 using System.Globalization;
 using Xunit;
 
@@ -15,7 +15,7 @@ public class TryParseCurrencyTests
     [InlineData("  2,500  ", 2500)]
     public void TryParseCurrency_Parses_Valid_Currency_Strings_Using_Default_Culture(string input, decimal expected)
     {
-        var ok = CommonLibrary.TryParseCurrency(input, out var value);
+        var ok = input.TryParseCurrency(out var value);
         Assert.True(ok);
         Assert.Equal(expected, value);
     }
@@ -28,7 +28,7 @@ public class TryParseCurrencyTests
     [InlineData("$abc", false)]
     public void TryParseCurrency_ReturnsFalse_For_Invalid_Inputs(string input, bool expectedOk)
     {
-        var ok = CommonLibrary.TryParseCurrency(input, out var value);
+        var ok = input.TryParseCurrency(out var value);
         Assert.Equal(expectedOk, ok);
         Assert.Equal(0m, value);
     }
@@ -40,7 +40,7 @@ public class TryParseCurrencyTests
         var culture = new CultureInfo("fr-FR");
 
         // Provide an input that includes typical fr-FR formatting and a currency symbol.
-        var ok = CommonLibrary.TryParseCurrency("€ 1 234,56", out var value, culture);
+        var ok = "€ 1 234,56".TryParseCurrency(out var value, culture);
         Assert.True(ok);
         Assert.Equal(1234.56m, value);
     }
@@ -49,7 +49,7 @@ public class TryParseCurrencyTests
     public void TryParseCurrency_Handles_Parentheses_As_Negative_With_Culture()
     {
         var culture = new CultureInfo("en-AU");
-        var ok = CommonLibrary.TryParseCurrency("($2,345.00)", out var value, culture);
+        var ok = "($2,345.00)".TryParseCurrency(out var value, culture);
         Assert.True(ok);
         Assert.Equal(-2345.00m, value);
     }

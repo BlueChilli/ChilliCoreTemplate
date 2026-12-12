@@ -1,4 +1,3 @@
-using AutoMapper;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
@@ -13,6 +12,7 @@ using LinqKit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StackExchange.Profiling;
+using Mapster;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,7 +31,6 @@ namespace ChilliCoreTemplate.Service.EmailAccount
         private readonly EmailQueueService _email;
         private readonly UserSessionService _session;
         private readonly FileStoragePath _fileStoragePath;
-        private readonly IMapper _mapper;
         private readonly SmsService _sms;
 
         public AccountService(IPrincipal user,
@@ -43,8 +42,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             ITemplateViewRenderer templateViewRenderer,
             ProjectSettings config,
             EmailQueueService email,
-            FileStoragePath fileStoragePath,
-            IMapper mapper)
+            FileStoragePath fileStoragePath)
             : base(user, context)
         {
             _session = session;
@@ -55,7 +53,6 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             _sms = sms;
             _email = email;
             _fileStoragePath = fileStoragePath;
-            _mapper = mapper;
         }
 
         public const string ProfilePhotoFolder = "Profile";
@@ -165,7 +162,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 Token_Add(account, UserTokenType.Invite, new TimeSpan(7, 0, 0, 0));
                 Context.SaveChanges();
 
-                var inviteModel = _mapper.Map<InviteEditModel>(account);
+                var inviteModel = account.Adapt<InviteEditModel>();
                 _email.QueueMail(RazorTemplates.InviteUser, inviteModel.Email, new RazorTemplateDataModel<InviteEditModel> { Data = inviteModel });
 
                 return result;
@@ -381,8 +378,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             if (!userData.IsImpersonated())
                 return ServiceResult<UserDataPrincipal>.AsError("Error, account is not impersonated");
 
-            userData = userData.Clone();
-            userData.RemoveImpersonation(_mapper);
+            userData = userData.RemoveImpersonation();
 
             var principal = new UserDataPrincipal(userData);
             loginAction(principal);
@@ -491,7 +487,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
         public ServiceResult<UserData> Create(RegistrationViewModel model, bool sendEmail = true)
         {
-            var createModel = _mapper.Map<UserCreateModel>(model);
+            var createModel = model.Adapt<UserCreateModel>();
 
             var createAccountRequest = Create(createModel);
             var account = createAccountRequest.Result;
@@ -613,7 +609,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 }
 
                 if (!inviteCompanyRole)
-                    _mapper.Map(model, account);
+                    model.Adapt(account);
 
                 if (!String.IsNullOrEmpty(model.Password))
                 {
@@ -722,7 +718,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 {
                     var masterCompanyId = user.GetFirstCompany().MasterCompanyId;
                     if (masterCompanyId.HasValue)
-                        QueueCompanyAdminsMail(masterCompanyId.Value, RazorTemplates.MasterCompany_NewRegistration, new RazorTemplateDataModel<AccountViewModel>(_mapper.Map<User, AccountViewModel>(user)));
+                        QueueCompanyAdminsMail(masterCompanyId.Value, RazorTemplates.MasterCompany_NewRegistration, new RazorTemplateDataModel<AccountViewModel>(user.Adapt<AccountViewModel>()));
                 }
 
                 Activity_Add(new UserActivity { UserId = user.Id, ActivityType = ActivityType.Activate, EntityId = user.Id, EntityType = EntityType.User });
@@ -866,7 +862,7 @@ namespace ChilliCoreTemplate.Service.EmailAccount
                 model.ProfilePhotoPath = _fileStorage.Save(new StorageCommand { Folder = ProfilePhotoFolder }.SetHttpPostedFileSource(model.ProfilePhotoFile));
             }
 
-            user = _mapper.Map(model, user);
+            user = model.Adapt(user);
             Context.SaveChanges();
 
             if (!onBehalfOfUser)
@@ -1023,6 +1019,89 @@ namespace ChilliCoreTemplate.Service.EmailAccount
 
                 users.ForEach(x => Purge(x));
             }
+        }
+    }
+
+    public class AccountServiceMappingConfig : IRegister
+    {
+        public void Register(TypeAdapterConfig config)
+        {
+            //Setters compute these from FirstName, LastName, Email, ExternalId, StripeId and Phone, so nothing may map into them
+            config.ForDestinationType<User>()
+                .Ignore(dest => dest.FullName, dest => dest.FirstNameIndex, dest => dest.LastNameIndex, dest => dest.FullNameIndex,
+                    dest => dest.EmailHash, dest => dest.ExternalIdHash, dest => dest.StripeIdHash, dest => dest.PhoneHash);
+
+            config.NewConfig<UserRole, UserRoleModel>()
+                .Map(dest => dest.MasterCompanyId, src => src.Company != null ? src.Company.MasterCompanyId : null)
+                .Map(dest => dest.CompanyName, src => src.Company != null ? src.Company.Name : null)
+                .Map(dest => dest.CompanyIsDeleted, src => src.Company != null ? src.Company.IsDeleted : (bool?)null);
+            config.NewConfig<UserRole, RoleSelectionViewModel>()
+                .Map(dest => dest.CompanyName, src => src.Company != null ? src.Company.Name : null)
+                .Map(dest => dest.CompanyGuid, src => src.Company != null ? src.Company.Guid : (Guid?)null);
+            config.NewConfig<UserRole, InviteRoleViewModel>()
+                .Map(dest => dest.CompanyName, src => src.Company != null ? src.Company.Name : null);
+
+            config.NewConfig<User, UserData>()
+                .Map(dest => dest.UserId, src => src.Id)
+                .Map(dest => dest.CurrentRoles, src => src.UserRoles == null ? new List<UserRole>() : src.UserRoles.Where(x => x.CompanyId == null || x.Company == null || !x.Company.IsDeleted).ToList())
+                .AfterMapping((src, dest) =>
+                {
+                    if (!dest.CurrentRoles.Any()) dest.SetCurrentRoles(new List<UserRoleModel> { new UserRoleModel { Role = Role.User } });
+                    var company = src.GetFirstCompany();
+                    if (company != null)
+                    {
+                        dest.CompanyId = company.Id;
+                        dest.CompanyLogoPath = company.LogoPath;
+                        dest.CompanyName = company.Name;
+                        dest.CompanyIsSetup = company.IsSetup;
+                        dest.Timezone = company.Timezone;
+                        dest.IsMasterCompany = company.IsMasterCompany;
+                    }
+                });
+
+            config.NewConfig<User, AccountViewModel>()
+                .Map(dest => dest.UserRoles, src => src.UserRoles ?? new List<UserRole>());
+            config.NewConfig<AccountViewModel, User>()
+                .Ignore(dest => dest.UserRoles);
+            config.NewConfig<User, UserBasicModel>();
+
+            config.NewConfig<AccountDetailsEditModel, User>()
+                .Map(dest => dest.UpdatedDate, src => DateTime.UtcNow)
+                .IgnoreIf((src, dest) => src.ProfilePhotoFile == null, dest => dest.ProfilePhotoPath);
+
+            config.NewConfig<UserActivity, UserActivityViewModel>()
+                .Map(dest => dest.Account, src => src.User)
+                .Map(dest => dest.ByUser, src => src.ByUser == null ? "Self" : src.ByUser.FullName + "<br/>" + src.ByUser.Email);
+            config.NewConfig<UserActivityViewModel, UserActivity>()
+                .Ignore(dest => dest.User, dest => dest.ByUser);
+
+            config.NewConfig<AccountViewModel, RegistrationViewModel>();
+
+            config.NewConfig<RegistrationViewModel, UserCreateModel>()
+                .Map(dest => dest.Status, src => src.IsAnonymous ? UserStatus.Anonymous : UserStatus.Registered)
+                .AfterMapping((src, dest) =>
+                {
+                    dest.UserRoles = [new RoleSelectionViewModel { Role = src.Roles, CompanyName = src.CompanyName, CompanyGuid = src.CompanyGuid }];
+                });
+            config.NewConfig<InviteEditModel, UserCreateModel>()
+                .Map(dest => dest.Status, src => src.IsAnonymous ? UserStatus.Anonymous : UserStatus.Registered)
+                .AfterMapping((src, dest) =>
+                {
+                    dest.UserRoles = [new RoleSelectionViewModel { Role = src.InviteRole.Role.Value, CompanyName = src.InviteRole.CompanyName, CompanyId = src.InviteRole.CompanyId, Status = src.IsAnonymous ? null : RoleStatus.Invited }];
+                });
+
+            config.NewConfig<UserCreateModel, User>()
+                .Ignore(dest => dest.UserRoles);
+
+            config.NewConfig<InviteEditModel, User>()
+                .Map(dest => dest.InvitedDate, src => DateTime.UtcNow)
+                .Map(dest => dest.Status, src => UserStatus.Registered);
+
+            config.NewConfig<User, InviteEditModel>()
+                .Map(dest => dest.InviteRole, src => src.UserRoles != null ? src.GetLatestUserRole() : null)
+                .Map(dest => dest.Token, src => src.Tokens != null ? src.GetToken(UserTokenType.Invite) : null);
+
+            config.NewConfig<InviteUploadItemModel, InviteEditModel>();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using Mapster;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
 using ChilliCoreTemplate.Models;
@@ -45,8 +45,8 @@ public static  class EmailServiceHelpers
     }
 }
 
-public class EmailService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IMapper mapper, ITemplateViewRenderer templateViewRenderer, FileStoragePath fileStoragePath, IAppCache cache)
-    : BaseService(user, context, config, fileStorage, environment, mapper)
+public class EmailService(IPrincipal user, DataContext context, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, ITemplateViewRenderer templateViewRenderer, FileStoragePath fileStoragePath, IAppCache cache)
+    : BaseService(user, context, config, fileStorage, environment)
 {
     private readonly ITemplateViewRenderer _templateViewRenderer = templateViewRenderer;
     private readonly FileStoragePath _fileStoragePath = fileStoragePath;
@@ -75,7 +75,7 @@ public class EmailService(IPrincipal user, DataContext context, ProjectSettings 
     public ServiceResult<EmailViewModel> Email_Get(int id)
     {
         var email = Context.Emails.FirstOrDefault(e => e.Id == id);
-        var model = _mapper.Map<EmailViewModel>(email);
+        var model = email.Adapt<EmailViewModel>();
         model.Data = EmailDataStorage.Read(this._fileStorage.GetContent(email.Model));
         model.Data.Attachments.ForEach(x => model.Attachments.Add(x.FileName, _fileStoragePath.GetPreSignedUrl(x.Path)));
 
@@ -144,7 +144,7 @@ public class EmailService(IPrincipal user, DataContext context, ProjectSettings 
         email.IsClicked = false;
         Context.SaveChanges();
 
-        return ServiceResult<EmailViewModel>.AsSuccess(_mapper.Map<EmailViewModel>(email));
+        return ServiceResult<EmailViewModel>.AsSuccess(email.Adapt<EmailViewModel>());
     }
 
     internal ServiceResult<EmailViewModel> Email_Preview<T>(EmailPreviewItemModel email) where T : class
@@ -606,4 +606,16 @@ public partial class AccountService
         return await _findEmailRetryPipeline.ExecuteAsync(async ct => await query.FirstOrDefaultAsync(ct), CancellationToken.None);
     }
 
+}
+
+public class EmailServiceMappingConfig : IRegister
+{
+    public void Register(TypeAdapterConfig config)
+    {
+        //Email_Get fills Attachments from the stored email data, so the entity's JSON string isn't mapped into the dictionary
+        config.NewConfig<Email, EmailViewModel>()
+            .Ignore(dest => dest.TemplateId, dest => dest.Attachments)
+            .Map(dest => dest.TemplateName, src => src.TemplateId);
+        config.NewConfig<Email, EmailUnsubscribeModel>();
+    }
 }

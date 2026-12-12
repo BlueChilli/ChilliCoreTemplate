@@ -1,4 +1,3 @@
-using AutoMapper;
 using ChilliSource.Core.Extensions;
 using ChilliCoreTemplate.Data;
 using ChilliCoreTemplate.Data.EmailAccount;
@@ -12,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using ChilliSource.Cloud.Core.LinqMapper;
+using Mapster;
 using System.Security.Principal;
 using ChilliCoreTemplate.Models.Api.OAuth;
 using Microsoft.Extensions.Hosting;
@@ -26,8 +26,8 @@ namespace ChilliCoreTemplate.Service.Api
         private readonly FileStoragePath _fileStoragePath;
         private readonly UserSessionService _session;
 
-        public UserApiWebService(IPrincipal user, DataContext context, AccountService accountSvc, UserKeyHelper userKeyHelper, FileStoragePath fileStoragePath, UserSessionService session, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment, IMapper mapper)
-            : base(user, context, config, fileStorage, environment, mapper)
+        public UserApiWebService(IPrincipal user, DataContext context, AccountService accountSvc, UserKeyHelper userKeyHelper, FileStoragePath fileStoragePath, UserSessionService session, ProjectSettings config, IFileStorage fileStorage, IWebHostEnvironment environment)
+            : base(user, context, config, fileStorage, environment)
         {
             _accountService = accountSvc;
             _accountService.IsApi = true;
@@ -121,7 +121,7 @@ namespace ChilliCoreTemplate.Service.Api
         }
         public ServiceResult<UserAccountApiModel> Create(RegistrationApiModel model)
         {
-            var registrationModel = _mapper.Map<RegistrationViewModel>(model);
+            var registrationModel = model.Adapt<RegistrationViewModel>();
             registrationModel.Roles = model.GetRole();
             var response = _accountService.Create(registrationModel);
             if (!response.Success) return ServiceResult<UserAccountApiModel>.CopyFrom(response);
@@ -139,7 +139,8 @@ namespace ChilliCoreTemplate.Service.Api
 
         public ServiceResult<UserAccountApiModel> Invite(InviteEditApiModel model)
         {
-            var inviteModel = _mapper.Map<InviteEditModel>(model, opts => opts.Items["CompanyId"] = CompanyId);
+            var inviteModel = model.Adapt<InviteEditModel>();
+            inviteModel.InviteRole = new InviteRoleViewModel { Role = model.Role, CompanyId = CompanyId };
 
             var response = _accountService.Invite(inviteModel, true);
             if (!response.Success) return ServiceResult<UserAccountApiModel>.CopyFrom(response);
@@ -303,6 +304,18 @@ namespace ChilliCoreTemplate.Service.Api
             return ServiceResult<object>.AsSuccess();
         }
 
+    }
+
+    public class UserApiWebServiceMappingConfig : IRegister
+    {
+        public void Register(TypeAdapterConfig config)
+        {
+            config.NewConfig<RegistrationApiModel, RegistrationViewModel>();
+
+            //Invite sets InviteRole, as it needs the current user's company
+            config.NewConfig<InviteEditApiModel, InviteEditModel>()
+                .Ignore(dest => dest.InviteRole);
+        }
     }
 
 }

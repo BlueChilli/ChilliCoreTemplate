@@ -1,5 +1,7 @@
 using ChilliCoreTemplate.Models;
 using ChilliSource.Cloud.Core;
+using ChilliSource.Cloud.Core.Email;
+using ChilliSource.Core.Extensions;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -42,7 +44,7 @@ public class CommonLibraryTests
     [Fact]
     public void ValidEmail_Skips_Null_And_Empty_Arguments()
     {
-        Assert.Equal("second@example.com", CommonLibrary.ValidEmail(null, "", "second@example.com"));
+        Assert.Equal("second@example.com", EmailExtensions.ValidEmail(null, "", "second@example.com"));
     }
 
     [Theory]
@@ -51,15 +53,15 @@ public class CommonLibraryTests
     [InlineData("not an email", null)]
     public void ValidEmail_Takes_First_Valid_Part(string input, string expected)
     {
-        Assert.Equal(expected, CommonLibrary.ValidEmail(input));
+        Assert.Equal(expected, EmailExtensions.ValidEmail(input));
     }
 
     [Fact]
     public void ExtractGuid_Returns_Null_For_Null_Or_No_Guid()
     {
-        Assert.Null(CommonLibrary.ExtractGuid(null));
-        Assert.Null(CommonLibrary.ExtractGuid("no guid here"));
-        Assert.Equal(Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e"), CommonLibrary.ExtractGuid("id=0f8fad5b-d9cb-469f-a165-70867728950e&x=1"));
+        Assert.Null(((string)null).ExtractGuid());
+        Assert.Null("no guid here".ExtractGuid());
+        Assert.Equal(Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "id=0f8fad5b-d9cb-469f-a165-70867728950e&x=1".ExtractGuid());
     }
 
     [Theory]
@@ -67,8 +69,8 @@ public class CommonLibraryTests
     [InlineData("John Michael Smith", "John Michael", "Smith")]
     public void GetFirstName_GetLastName_Split_Full_Name(string fullName, string first, string last)
     {
-        Assert.Equal(first, CommonLibrary.GetFirstName(fullName));
-        Assert.Equal(last, CommonLibrary.GetLastName(fullName));
+        Assert.Equal(first, fullName.GetFirstName());
+        Assert.Equal(last, fullName.GetLastName());
     }
 
     [Fact]
