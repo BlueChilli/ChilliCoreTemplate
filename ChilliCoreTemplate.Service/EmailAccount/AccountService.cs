@@ -967,23 +967,6 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             }
         }
 
-        public IList<LoginRoleModel> GetListOfRoles(int id)
-        {
-            var account = GetAccount(id);
-            if (account == null) return ArrayExtensions.EmptyArray<LoginRoleModel>();
-
-            return GetListOfRoles(Context, account);
-        }
-
-        internal static List<LoginRoleModel> GetListOfRoles(DataContext context, User account)
-        {
-            var roles = context.UserRoles.Where(a => a.Id == account.Id)
-                                .Materialize<UserRole, LoginRoleModel>()
-                                .ToList();
-
-            return roles.OrderBy(r => r.RoleDesc).ToList();
-        } 
-
         public UserDataPrincipal Session_Create(int id, int? userDeviceId, TimeSpan expiry, Action<UserDataPrincipal> loginAction)
         {
             var user = GetAccount(id);

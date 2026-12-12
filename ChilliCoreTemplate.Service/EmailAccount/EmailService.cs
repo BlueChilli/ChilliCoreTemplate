@@ -316,7 +316,8 @@ public class EmailQueueService(IPrincipal user, DataContext context, IBackground
         QueueMail(template, email, model, attachments, replyTo, from, bcc);
     }
 
-    public void QueueMail(RazorTemplate template, string email, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address replyTo = null, EmailData_Address from = null, List<EmailData_Address> bcc = null, List<string> cc = null)
+    // Virtual so tests can record queued emails without running the background queue.
+    public virtual void QueueMail(RazorTemplate template, string email, IEmailTemplateDataModel model, IEnumerable<IEmailAttachment> attachments = null, EmailData_Address replyTo = null, EmailData_Address from = null, List<EmailData_Address> bcc = null, List<string> cc = null)
     {
         EmailServiceHelpers.SetConfigProperties(model, _config, email);
         model.IsApi = this.IsApi;
