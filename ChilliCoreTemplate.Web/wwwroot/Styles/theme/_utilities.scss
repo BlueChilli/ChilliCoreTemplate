@@ -1,0 +1,26 @@
+// Utility overrides
+//
+// Webpixels' border-radius scale for rounded-*: 3 = .75rem (Bootstrap's own rounded-3 is .5rem).
+
+$rounded-values: (
+    null: var(--#{$prefix}border-radius),
+    0: 0,
+    1: $border-radius-sm,
+    2: $border-radius-lg,
+    3: $border-radius-xl,
+    4: $border-radius-xxl,
+    5: 1.5rem,
+    circle: 50%,
+    pill: var(--#{$prefix}border-radius-pill)
+);
+
+$utilities: map-merge(
+    $utilities,
+    (
+        "rounded": map-merge(map-get($utilities, "rounded"), (values: $rounded-values)),
+        "rounded-top": map-merge(map-get($utilities, "rounded-top"), (values: $rounded-values)),
+        "rounded-end": map-merge(map-get($utilities, "rounded-end"), (values: $rounded-values)),
+        "rounded-bottom": map-merge(map-get($utilities, "rounded-bottom"), (values: $rounded-values)),
+        "rounded-start": map-merge(map-get($utilities, "rounded-start"), (values: $rounded-values))
+    )
+);

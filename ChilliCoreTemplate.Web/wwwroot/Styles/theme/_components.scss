@@ -1,0 +1,357 @@
+// Component styles
+//
+// Two kinds of rule live here:
+// 1. Webpixels' changes to Bootstrap's own components that Bootstrap's variables can't express. They are
+//    part of the portal's look and stay.
+// 2. Patches for places where Bootstrap 5.3 behaves differently from 5.1 and the markup still expects 5.1.
+//    Each one can go once the component it names is changed to work the 5.3 way.
+
+// =========================================================================================================
+// 1. Webpixels' look
+// =========================================================================================================
+
+// Reboot: every element gets a solid border in the theme's border colour, so border-width utilities
+// alone draw a line
+*,
+*::before,
+*::after {
+    border: 0 solid $border-color;
+}
+
+// Alerts: links a shade darker than the text
+@each $color, $value in $theme-colors-text {
+    .alert-#{$color} {
+        --#{$prefix}alert-link-color: #{shade-color($value, 20%)};
+    }
+}
+
+// List groups
+.list-group-item {
+    font-size: $font-size-sm;
+}
+
+// Badges
+.badge {
+    line-height: 1rem;
+}
+
+// Reboot
+figcaption,
+figure,
+main {
+    display: block;
+    margin: 0;
+}
+
+figure {
+    max-width: 100%;
+    min-height: 1px;
+}
+
+img,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+// Forms
+.input-group {
+    box-shadow: $input-box-shadow;
+    border-radius: $input-border-radius;
+
+    .form-control {
+        box-shadow: none;
+    }
+}
+
+.form-control:focus::placeholder {
+    color: $gray-400;
+}
+
+.form-check-label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $gray-900;
+}
+
+.form-switch {
+    > .form-check-input {
+        height: 1.5rem;
+        margin-top: 0;
+    }
+
+    > .form-check-label {
+        margin-top: calc((1.5rem - #{$line-height-base} * 1em) / 2);
+    }
+}
+
+// Buttons: btn-neutral is the portal's default button (ButtonStyle.Neutral)
+.btn-neutral {
+    @include button-variant(
+        $white,
+        $border-color,
+        $color: $headings-color,
+        $hover-background: $border-color,
+        $hover-border: $border-color,
+        $hover-color: $headings-color,
+        $active-background: $white,
+        $active-border: tint-color($border-color, 10%),
+        $active-color: $black,
+        $disabled-background: $white,
+        $disabled-border: $border-color,
+        $disabled-color: $black
+    );
+}
+
+// Square (icon only) buttons
+.btn-square {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.875rem;
+    height: 2.875rem;
+    padding: 0;
+
+    &.btn-xs {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    &.btn-sm {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    &.btn-lg {
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+}
+
+.dropdown,
+.dropup {
+    display: inline-block;
+}
+
+// Dropdowns inside dropdowns open to the side
+.dropdown-menu .dropdown-menu {
+    left: 100%;
+    margin: 0;
+    right: auto;
+    top: 0;
+}
+
+// Navbars
+.navbar {
+    z-index: 100;
+
+    [class^=container] {
+        position: relative;
+    }
+}
+
+.navbar-nav .nav-link {
+    font-size: .925rem;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0;
+    @include transition(all .15s linear);
+}
+
+.navbar-toggler-icon {
+    width: 1.25em;
+    height: 1.25em;
+}
+
+.navbar-light .border-bottom {
+    border-bottom: 1px solid rgba($black, .1) !important;
+}
+
+.navbar-collapse {
+    &:before {
+        content: "";
+        display: block;
+        border-top-width: 1px;
+        border-top-style: solid;
+        margin: .75rem -1rem;
+        opacity: 0;
+        @include transition(all .2s ease-in-out);
+    }
+
+    &.show:before,
+    &.collapsing:before {
+        opacity: 1;
+    }
+}
+
+.navbar-light .navbar-collapse::before {
+    border-top-color: rgba($gray-900, .1);
+}
+
+.navbar-light .collapse .nav:before {
+    border-color: rgba($gray-900, .1);
+}
+
+@each $breakpoint in map-keys($grid-breakpoints) {
+    $next: breakpoint-next($breakpoint, $grid-breakpoints);
+    $infix: breakpoint-infix($next, $grid-breakpoints);
+
+    .navbar-expand#{$infix} {
+        @include media-breakpoint-up($next) {
+            .navbar-brand img {
+                height: 40px;
+            }
+
+            .navbar-brand.dropdown-toggle:after,
+            .navbar-collapse:before {
+                display: none;
+            }
+        }
+    }
+}
+
+// Tabs: an underline under the active tab, spaced out instead of boxed
+.nav-tabs {
+    .nav-link {
+        padding: $card-cap-padding-y 0;
+        border-width: 0 0 1px;
+    }
+
+    .nav-item {
+        margin-left: 1.25rem;
+        margin-right: 1.25rem;
+
+        &:first-child {
+            margin-left: 0;
+        }
+
+        &:last-child {
+            margin-right: 0;
+        }
+
+        &.show .nav-link {
+            color: $nav-tabs-link-active-color;
+            background-color: transparent;
+            border-color: transparent;
+        }
+    }
+}
+
+.card-header-tabs .nav-item {
+    margin-right: .75rem;
+}
+
+// Tables: small uppercase headers, single-line cells
+.table {
+    margin-bottom: 0;
+
+    thead th {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        font-size: $table-th-font-size;
+        font-weight: $font-weight-semibold;
+        text-transform: uppercase;
+        letter-spacing: .025em;
+        border-bottom-width: 1px;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    tbody th {
+        font-size: .8125rem;
+    }
+
+    td {
+        font-size: .8125rem;
+        white-space: nowrap;
+
+        .progress {
+            height: 3px;
+            width: 120px;
+            margin: 0;
+        }
+    }
+
+    &.table-light th,
+    .table-light th {
+        background-color: $gray-100;
+        color: $gray-700;
+
+        a {
+            color: $gray-700;
+        }
+    }
+}
+
+a.text-muted:hover {
+    color: $link-hover-color;
+}
+
+// =========================================================================================================
+// 2. Bootstrap 5.1 behaviour
+// =========================================================================================================
+
+// Read-only inputs: 5.1 shaded them like disabled ones; 5.3 doesn't.
+// Removed by giving read-only fields the existing form-control-readonly class.
+.form-control[readonly] {
+    background-color: $input-disabled-bg;
+    opacity: 1;
+}
+
+// List group items outside a .list-group: 5.3 styles an item from variables set on its .list-group parent,
+// so items placed straight in a card (<heading> rows in a card body) lost their padding, borders and colour.
+// Removed once those rows always sit inside a .list-group.
+:not(.list-group) > .list-group-item {
+    --#{$prefix}list-group-color: #{$list-group-color};
+    --#{$prefix}list-group-bg: #{$list-group-bg};
+    --#{$prefix}list-group-border-color: #{$list-group-border-color};
+    --#{$prefix}list-group-border-width: #{$list-group-border-width};
+    --#{$prefix}list-group-border-radius: #{$list-group-border-radius};
+    --#{$prefix}list-group-item-padding-x: #{$list-group-item-padding-x};
+    --#{$prefix}list-group-item-padding-y: #{$list-group-item-padding-y};
+    --#{$prefix}list-group-action-color: #{$list-group-action-color};
+    --#{$prefix}list-group-action-hover-color: #{$list-group-action-hover-color};
+    --#{$prefix}list-group-action-hover-bg: #{$list-group-hover-bg};
+    --#{$prefix}list-group-action-active-color: #{$list-group-action-active-color};
+    --#{$prefix}list-group-action-active-bg: #{$list-group-action-active-bg};
+    --#{$prefix}list-group-disabled-color: #{$list-group-disabled-color};
+    --#{$prefix}list-group-disabled-bg: #{$list-group-disabled-bg};
+    --#{$prefix}list-group-active-color: #{$list-group-active-color};
+    --#{$prefix}list-group-active-bg: #{$list-group-active-bg};
+    --#{$prefix}list-group-active-border-color: #{$list-group-active-border-color};
+}
+
+// Table colour: 5.1 cells inherited the table's colour (set on .table in _core.scss); 5.3 colours each cell
+// from --bs-table-color, which .table-light sets to black. Removed once tables stop using table-light for
+// their header colour.
+.table-light {
+    --#{$prefix}table-color: #{$table-color};
+}
+
+// Card colour: 5.1 cards inherited the colour around them (so a card inside a link took the link colour);
+// 5.3 gives .card the body colour. Removed once <card-link> sets its own colours.
+.card {
+    color: inherit;
+}
+
+// DataTables tables: DataTables 2 colours cells from --bs-table-bg. Webpixels named its variables --x-*, so
+// the cells of a table-light list stayed transparent over the table's bg-white; with Bootstrap 5.3 they
+// would turn grey. Removed once TableTagHelper stops adding table-light.
+table.dataTable.table-light {
+    --#{$prefix}table-bg: transparent;
+}
+
+// Nested navs in a navbar (the sidebar's sub-menus): 5.3 gives each .nav its own link colours, so links in a
+// .nav inside .navbar-nav lost the navbar's colours. Removed once the sidebar sub-menus use navbar classes.
+.navbar .nav {
+    --#{$prefix}nav-link-color: var(--#{$prefix}navbar-color);
+    --#{$prefix}nav-link-hover-color: var(--#{$prefix}navbar-hover-color);
+    --#{$prefix}nav-link-disabled-color: var(--#{$prefix}navbar-disabled-color);
+}
+
+// Summernote's link, image and table popovers: Summernote places them itself with top/left, which needs
+// position: absolute. 5.1 set that on every .popover; 5.3 leaves it to Popper. Removed if Summernote's own
+// stylesheet starts setting it.
+.note-popover.popover,
+.note-popover .popover-arrow {
+    position: absolute;
+}

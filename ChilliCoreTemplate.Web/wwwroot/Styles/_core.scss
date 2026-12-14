@@ -1,5 +1,4 @@
-﻿//Changes not directly related to clever
-@import 'clever/themes/default';
+﻿//App styles, compiled after Bootstrap and the theme (see style.scss)
 
 //Breadcrumb styling
 .breadcrumb > li {
@@ -256,6 +255,10 @@ a, .link-default {
     }
 }
 
+table.table.dataTable .table-light th a {
+    color: $table-link-color;
+}
+
 table.table.table-light {
     th {
         background-color: $table-light-th-bg !important;
@@ -316,21 +319,21 @@ td.text-end > .btn:first-child {
     color: $navbar-light-active-color;
 }
 
-//offcanvas sizing
+//offcanvas sizing (Bootstrap 5.3 sets the width from --bs-offcanvas-width on .offcanvas-start/-end)
 .offcanvas-size-xl {
-    width: min(95vw, 900px);
+    --#{$prefix}offcanvas-width: min(95vw, 900px);
 }
 
 .offcanvas-size-lg {
-    width: min(95vw, 700px);
+    --#{$prefix}offcanvas-width: min(95vw, 700px);
 }
 
 .offcanvas-size-md {
-    width: min(95vw, 500px);
+    --#{$prefix}offcanvas-width: min(95vw, 500px);
 }
 
 .offcanvas-size-sm {
-    width: min(95vw, 400px);
+    --#{$prefix}offcanvas-width: min(95vw, 400px);
 }
 
 //chosen

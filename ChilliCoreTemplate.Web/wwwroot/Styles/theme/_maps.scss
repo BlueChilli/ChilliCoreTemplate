@@ -1,0 +1,33 @@
+// Extra theme colours
+//
+// Webpixels added "tertiary" and "white" to the theme colours. Bootstrap 5.3 builds alerts, list groups and
+// the --bs-*-text-emphasis / -bg-subtle / -border-subtle variables from these maps, which only list its own
+// eight colours, so the two extras are added here (after bootstrap/scss/maps).
+
+$theme-colors-text: map-merge($theme-colors-text, (
+    "tertiary": shade-color($tertiary, $emphasis-shade),
+    "white": shade-color($white, 90%)
+));
+$theme-colors-bg-subtle: map-merge($theme-colors-bg-subtle, (
+    "tertiary": tint-color($tertiary, $subtle-bg-tint),
+    "white": $white
+));
+$theme-colors-border-subtle: map-merge($theme-colors-border-subtle, (
+    "tertiary": tint-color($tertiary, $subtle-border-tint),
+    "white": $white
+));
+
+@if $enable-dark-mode {
+    $theme-colors-text-dark: map-merge($theme-colors-text-dark, (
+        "tertiary": tint-color($tertiary, 40%),
+        "white": $white
+    ));
+    $theme-colors-bg-subtle-dark: map-merge($theme-colors-bg-subtle-dark, (
+        "tertiary": shade-color($tertiary, 80%),
+        "white": $gray-800
+    ));
+    $theme-colors-border-subtle-dark: map-merge($theme-colors-border-subtle-dark, (
+        "tertiary": shade-color($tertiary, 40%),
+        "white": $gray-700
+    ));
+}

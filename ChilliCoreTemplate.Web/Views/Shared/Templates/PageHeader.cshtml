@@ -12,7 +12,7 @@
 @if (User.Identity.IsAuthenticated && User.UserData().Status == UserStatus.Registered)
 {
     <div class="alert alert-warning alert-dismissible m-t-xs m-b-xs">
-        <button aria-hidden="true" data-dismiss="alert" class="close" type="button">&#215;</button>
+        <button aria-hidden="true" data-bs-dismiss="alert" class="close" type="button">&#215;</button>
         <h4 class="alert-heading">Please activate your account</h4>
         An email has been sent to <b>@User.UserData().Email</b> with instructions on how to activate your account.
     </div>
