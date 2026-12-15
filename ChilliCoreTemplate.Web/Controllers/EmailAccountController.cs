@@ -393,7 +393,7 @@ namespace ChilliCoreTemplate.Web.Controllers
             return View("ResetPasswordSuccess", model);
         }
 
-        [CustomAuthorize]
+        [CustomAuthorize, MfaCheck]
         public virtual ActionResult ChangeDetails()
         {
             return this.ServiceCall(() => _accountService.GetForEdit(UserData.UserId))
@@ -404,7 +404,7 @@ namespace ChilliCoreTemplate.Web.Controllers
                  .Call();
         }
 
-        [CustomAuthorize, HttpPost, ActionName("ChangeDetails")]
+        [CustomAuthorize, MfaCheck, HttpPost, ActionName("ChangeDetails")]
         [ValidateAntiForgeryToken]
         public virtual ActionResult ChangeDetailsPosted(AccountDetailsEditModel model)
         {
@@ -421,7 +421,7 @@ namespace ChilliCoreTemplate.Web.Controllers
                 .Call();
         }
 
-        [CustomAuthorize]
+        [CustomAuthorize, MfaCheck]
         public virtual ActionResult ChangePassword()
         {
             ChangePasswordViewModel viewModel = new ChangePasswordViewModel();
@@ -429,7 +429,7 @@ namespace ChilliCoreTemplate.Web.Controllers
             return PartialView(viewModel);
         }
 
-        [CustomAuthorize]
+        [CustomAuthorize, MfaCheck]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public virtual ActionResult ChangePassword(ChangePasswordViewModel model)
@@ -448,7 +448,7 @@ namespace ChilliCoreTemplate.Web.Controllers
                 .Call();
         }
 
-        [CustomAuthorize]
+        [CustomAuthorize, MfaCheck]
         public virtual async Task<ActionResult> Cancel()
         {
             int accountId = UserData.UserId;

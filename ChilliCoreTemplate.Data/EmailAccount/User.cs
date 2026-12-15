@@ -1,4 +1,5 @@
 using ChilliCoreTemplate.Models;
+using ChilliCoreTemplate.Models.EmailAccount;
 using ChilliSource.Cloud.Core;
 using ChilliSource.Cloud.Core.EntityFramework;
 using ChilliSource.Core.Extensions;
@@ -112,6 +113,8 @@ namespace ChilliCoreTemplate.Data.EmailAccount
 
         public bool IsMfaEnabled { get; set; }
 
+        public UserSettingsModel Settings { get; set; }
+
         [DateTimeKind]
         public DateTime CreatedDate { get; set; }
 
@@ -208,6 +211,7 @@ namespace ChilliCoreTemplate.Data.EmailAccount
             builder.HasIndex(x => x.CreatedDate);
             builder.HasMany(x => x.UserRoles).WithOne(r => r.User).IsRequired();
             builder.HasMany(x => x.Activities).WithOne(a => a.User).HasForeignKey(a => a.UserId).IsRequired();
+            builder.ComplexProperty(x => x.Settings, x => x.ToJson());
         }
     }
 

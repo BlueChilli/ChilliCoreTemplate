@@ -26,26 +26,5 @@ namespace ChilliCoreTemplate.Models.EmailAccount
 
 
         public static string SkipCodeKey = "mfaskipcode";
-
-        public static string GetSkipCode(UserData userData, ProjectSettings config) => $"{DateTime.UtcNow.AddDays(config.MfaSettings.TrustDeviceInDays.Value).ToIsoDateTime()}|{userData.UserId}".AesEncrypt(config.ProjectId.ToString(), userData.Email.ToLower());
-
-        public static bool IsValidSkipCode(string code, UserData userData, ProjectSettings config)
-        {
-            try
-            {
-                if (config.MfaSettings.TrustDeviceInDays == null) return false;
-                if (string.IsNullOrEmpty(code)) return false;
-                var data = code.AesDecrypt(config.ProjectId.ToString(), userData.Email.ToLower());
-                var parts = data.Split('|');
-                if (DateTime.TryParse(parts[0], out DateTime validUntil) &&  int.TryParse(parts[1], out int userId))
-                {
-                    return userId == userData.UserId && validUntil > DateTime.UtcNow;
-                }
-            }
-            catch
-            {
-            }
-            return false;
-        }
     }
 }

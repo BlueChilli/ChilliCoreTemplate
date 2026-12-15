@@ -74,7 +74,10 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         Delete,
         Update,
         View,
-        Activate
+        Activate,
+        Verify,
+        Fail,
+        Lock
     }
 
     public enum EntityType
@@ -85,7 +88,8 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         Email,
         Sms,
         Company,
-        Role
+        Role,
+        Mfa
     }
 
 

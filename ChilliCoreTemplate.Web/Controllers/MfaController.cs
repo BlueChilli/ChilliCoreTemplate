@@ -91,9 +91,10 @@ namespace ChilliCoreTemplate.Web.Controllers
                 {
                     if (model.TrustDevice && _config.MfaSettings.TrustDeviceInDays.HasValue)
                     {
-                        Response.Cookies.Append(MfaConfirmModel.SkipCodeKey, MfaConfirmModel.GetSkipCode(User.UserData(), _config), new CookieOptions
+                        Response.Cookies.Append(MfaConfirmModel.SkipCodeKey, _service.TrustDeviceCode(), new CookieOptions
                         {
                             SameSite = SameSiteMode.Strict,
+                            HttpOnly = true,
                             Secure = Request.IsHttps,
                             Expires = DateTimeOffset.UtcNow.AddDays(_config.MfaSettings.TrustDeviceInDays.Value)
                         });
@@ -104,18 +105,18 @@ namespace ChilliCoreTemplate.Web.Controllers
                 .Call();
         }
 
-        [CustomAuthorize(Roles = AccountCommon.Administrator)]
+        [CustomAuthorize(Roles = AccountCommon.Administrator), MfaCheck]
         public ActionResult Remove(int id)
         {
             var user = _accountService.Get<AccountViewModel>(id, visibleOnly: true);
             return PartialView("MfaRemove", user);
         }
 
-        [CustomAuthorize(Roles = AccountCommon.Administrator)]
+        [CustomAuthorize(Roles = AccountCommon.Administrator), MfaCheck]
         [HttpPost, ActionName("Remove")]
-        public ActionResult RemovePost(int id)
+        public async Task<ActionResult> RemovePost(int id)
         {
-            return this.ServiceCall(() => _service.Remove(id))
+            return await this.ServiceCall(() => _service.Remove(id))
                 .OnSuccess(() =>
                 {
                     return Mvc.Admin.User_Users_Details.Redirect(this, id);

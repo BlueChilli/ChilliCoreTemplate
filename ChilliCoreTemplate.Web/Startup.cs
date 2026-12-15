@@ -203,6 +203,7 @@ namespace ChilliCoreTemplate.Web
                     options.ModelMetadataDetailsProviders.Add(new MetadataAwareProvider());
                     options.Filters.Add(new ApiKeyActionFilter(settings.ApiSettings.ApiKey));
                     options.Filters.Add(new DataTablesRequestFilter());
+                    options.Conventions.Add(new MfaCheckConvention());
 
                     options.EnableEndpointRouting = false;
                 });

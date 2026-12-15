@@ -183,6 +183,20 @@ namespace ChilliCoreTemplate.Service.EmailAccount
             _cache.Remove(id);
         }
 
+        /// <summary>
+        /// Signs the user out everywhere, or everywhere but the session <paramref name="exceptId"/>.
+        /// </summary>
+        public async Task DeleteForUserAsync(int userId, string exceptId = null)
+        {
+            var except = GetGuidFromString(exceptId);
+            var query = Context.UserSessions.Where(x => x.UserId == userId && x.SessionId != except);
+
+            var ids = await query.Select(x => x.SessionId).ToListAsync();
+            await query.ExecuteDeleteAsync();
+
+            foreach (var id in ids) _cache.Remove(id.ToString());
+        }
+
         private Guid? GetGuidFromString(string id)
         {
             if (String.IsNullOrEmpty(id))

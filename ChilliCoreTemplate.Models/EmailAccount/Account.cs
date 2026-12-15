@@ -553,4 +553,35 @@ namespace ChilliCoreTemplate.Models.EmailAccount
         [HttpPostedFileExtensions(allowedExtensions: "jpg, jpeg, png, gif")]
         public IFormFile ImageFile { get; set; }
     }
+
+    // User.Settings, a native json column.
+    public class UserSettingsModel
+    {
+        public UserMfaSettings Mfa { get; set; }
+    }
+
+    // User.Settings.Mfa. Null until the user first enters a wrong MFA code or has MFA reset.
+    public class UserMfaSettings
+    {
+        /// <summary>
+        /// When a super admin last reset the user's MFA. Devices trusted before then must enter the code again.
+        /// </summary>
+        public DateTimeOffset? ResetOn { get; set; }
+
+        /// <summary>
+        /// Part of the user's authenticator key, new on each MFA reset so the old authenticator entry stops working.
+        /// Null for users never reset, whose key is the one they set up before this existed.
+        /// </summary>
+        public Guid? KeySalt { get; set; }
+
+        /// <summary>
+        /// Wrong codes in a row since the last correct code or lockout.
+        /// </summary>
+        public int? FailedCodes { get; set; }
+
+        /// <summary>
+        /// Code entry is refused until this time, after too many wrong codes.
+        /// </summary>
+        public DateTimeOffset? LockedUntil { get; set; }
+    }
 }
